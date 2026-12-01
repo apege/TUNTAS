@@ -10,11 +10,8 @@
         <div class="space-y-4 xl:space-y-5">
             <!-- Brand Logo -->
             <div class="flex items-center gap-3">
-                <div class="clay-badge-leaf w-10 h-10 flex items-center justify-center text-[#1B4332] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                    </svg>
+                <div class="w-11 h-11 rounded-[16px] bg-white/95 border border-white/90 shadow-[0_6px_14px_-2px_rgba(135,120,100,0.22),-3px_-3px_8px_rgba(255,255,255,0.95)] p-1.5 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/tuntas-icon.png') }}" alt="Logo TUNTAS" class="w-full h-full object-contain">
                 </div>
                 <div>
                     <h1 class="font-black text-lg xl:text-xl text-[#122A1E] tracking-tight leading-none">TUNTAS</h1>
@@ -157,10 +154,7 @@
                 <!-- Title & Breadcrumb & Territory Badge -->
                 <div class="order-1 min-w-0 flex-1">
                     <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide max-w-full truncate">
-                        <svg class="lg:hidden w-3.5 h-3.5 text-[#1B4332] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                        </svg>
+                        <img src="{{ asset('images/tuntas-icon.png') }}" alt="" class="lg:hidden w-4 h-4 object-contain shrink-0" aria-hidden="true">
                         <span class="lg:hidden font-extrabold text-[#245640] truncate">TUNTAS • RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
                         <span class="hidden lg:inline">Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}</span>
                     </span>

@@ -6,11 +6,8 @@
     <header class="border-b border-[#E3DFD4] bg-[#FCFBF8]/80 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="clay-badge-leaf w-9 h-9 flex items-center justify-center text-[#1B4332]">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                    </svg>
+                <div class="w-10 h-10 rounded-xl bg-white/95 border border-white shadow-xs p-1.5 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/tuntas-icon.png') }}" alt="Logo TUNTAS" class="w-full h-full object-contain">
                 </div>
                 <div>
                     <span class="font-extrabold text-base text-[#122A1E]">TUNTAS</span>

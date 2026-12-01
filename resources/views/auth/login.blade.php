@@ -12,15 +12,11 @@
             <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#34D399]/10 blur-3xl pointer-events-none"></div>
 
             <!-- Top Header & Brand -->
-            <div class="relative z-10 space-y-4 lg:space-y-5">
+            <div class="relative z-10 space-y-5">
                 <!-- Brand Badge -->
                 <div class="flex items-center gap-3">
-                    <div class="clay-badge-leaf w-11 h-11 flex items-center justify-center text-[#1B4332] shrink-0">
-                        <!-- Minimalist Leaf Icon -->
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                        </svg>
+                    <div class="clay-badge-leaf w-11 h-11 p-1.5 flex items-center justify-center shrink-0">
+                        <img src="{{ asset('images/tuntas-icon.png') }}" alt="Logo TUNTAS" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <span class="block font-extrabold text-lg sm:text-xl tracking-tight text-white leading-tight">TUNTAS</span>
@@ -29,75 +25,77 @@
                 </div>
 
                 <!-- Main Slogan & Subtitle -->
-                <div class="space-y-2 pt-1">
-                    <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-white leading-tight">
+                <div class="space-y-2.5 pt-1">
+                    <h1 class="text-[28px] sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-white leading-[1.16]">
                         Lingkungan lebih baik,<br>
                         <span class="text-[#88D4A8]">kita tuntaskan bersama.</span>
                     </h1>
-                    <p class="text-xs sm:text-sm text-[#D0E4D8] leading-relaxed max-w-sm font-normal">
+                    <p class="text-sm text-[#D0E4D8] leading-relaxed max-w-sm font-normal">
                         Satu ruang untuk warga, pengurus, dan petugas. Dari laporan pertama sampai masalah benar-benar tertangani.
                     </p>
                 </div>
             </div>
 
-            <!-- Bottom Graphic: Isometric Map & Progress Illustration -->
-            <div class="relative z-10 mt-5 pt-2 flex-1 flex flex-col justify-center">
-                <div class="w-full h-36 sm:h-40 lg:h-42 xl:h-44 relative clay-sunken-frame overflow-hidden flex items-center justify-center p-2.5">
+            <!-- Middle/Bottom Graphic: Isometric Map & Progress Illustration -->
+            <div class="relative z-10 my-6 lg:mt-5 lg:mb-0 lg:pt-2 flex-1 lg:flex-none flex flex-col">
+                <div class="w-full flex-1 min-h-[200px] lg:flex-none lg:h-44 relative clay-sunken-frame overflow-hidden flex items-center justify-center">
                     
                     <!-- SVG Isometric Grid & Neighborhood Plot Map -->
-                    <svg class="w-full h-full" viewBox="0 0 460 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="w-full h-full" viewBox="0 0 460 210" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <!-- Grid Lines -->
                         <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
-                            <line x1="-50" y1="50" x2="250" y2="230" />
-                            <line x1="0" y1="20" x2="300" y2="200" />
-                            <line x1="50" y1="-10" x2="350" y2="170" />
-                            <line x1="100" y1="-40" x2="400" y2="140" />
-                            <line x1="150" y1="-70" x2="450" y2="110" />
-                            <line x1="200" y1="-100" x2="500" y2="80" />
+                            <line x1="-80" y1="60" x2="260" y2="260" />
+                            <line x1="-30" y1="30" x2="310" y2="230" />
+                            <line x1="20" y1="0" x2="360" y2="200" />
+                            <line x1="70" y1="-30" x2="410" y2="170" />
+                            <line x1="120" y1="-60" x2="460" y2="140" />
+                            <line x1="170" y1="-90" x2="510" y2="110" />
+                            <line x1="220" y1="-120" x2="560" y2="80" />
 
-                            <line x1="250" y1="-50" x2="-50" y2="130" />
-                            <line x1="300" y1="-20" x2="0" y2="160" />
-                            <line x1="350" y1="10" x2="50" y2="190" />
-                            <line x1="400" y1="40" x2="100" y2="220" />
-                            <line x1="450" y1="70" x2="150" y2="250" />
+                            <line x1="240" y1="-60" x2="-80" y2="130" />
+                            <line x1="290" y1="-30" x2="-30" y2="160" />
+                            <line x1="340" y1="0" x2="20" y2="190" />
+                            <line x1="390" y1="30" x2="70" y2="220" />
+                            <line x1="440" y1="60" x2="120" y2="250" />
+                            <line x1="490" y1="90" x2="170" y2="280" />
                         </g>
 
                         <!-- Isometric Parcels / Territory Blocks -->
                         <!-- Parcel 1: Top Left -->
-                        <polygon points="120,60 170,85 130,105 80,80" fill="rgba(64, 145, 108, 0.25)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.2" />
+                        <polygon points="135,55 185,80 145,100 95,75" fill="rgba(64, 145, 108, 0.25)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.2" />
                         <!-- Parcel 2: Center Top -->
-                        <polygon points="210,45 260,70 220,90 170,65" fill="rgba(82, 183, 136, 0.22)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="1.2" />
+                        <polygon points="225,42 275,67 235,87 185,62" fill="rgba(82, 183, 136, 0.22)" stroke="rgba(255, 255, 255, 0.22)" stroke-width="1.2" />
                         <!-- Parcel 3: Center Bottom -->
-                        <polygon points="175,100 235,130 195,152 135,122" fill="rgba(45, 106, 79, 0.3)" stroke="rgba(255, 255, 255, 0.18)" stroke-width="1.2" />
+                        <polygon points="195,102 255,132 215,154 155,124" fill="rgba(45, 106, 79, 0.3)" stroke="rgba(255, 255, 255, 0.18)" stroke-width="1.2" />
                         <!-- Parcel 4: Bottom Right -->
-                        <polygon points="280,110 340,140 300,162 240,132" fill="rgba(64, 145, 108, 0.28)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.2" />
+                        <polygon points="290,112 350,142 310,164 250,134" fill="rgba(64, 145, 108, 0.28)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.2" />
                         <!-- Parcel 5: Far Right -->
-                        <polygon points="320,65 370,90 330,110 280,85" fill="rgba(82, 183, 136, 0.2)" stroke="rgba(255, 255, 255, 0.15)" stroke-width="1.2" />
+                        <polygon points="325,60 375,85 335,105 285,80" fill="rgba(82, 183, 136, 0.2)" stroke="rgba(255, 255, 255, 0.15)" stroke-width="1.2" />
 
                         <!-- Main Primary Road Highway (Double lines) -->
-                        <path d="M-20,135 Q90,130 140,88 T240,75 T350,115 T480,100" stroke="rgba(255,255,255,0.18)" stroke-width="26" stroke-linecap="round" fill="none" />
-                        <path d="M-20,135 Q90,130 140,88 T240,75 T350,115 T480,100" stroke="#143425" stroke-width="22" stroke-linecap="round" fill="none" />
+                        <path d="M-20,138 Q100,132 165,90 T265,75 T375,115 T490,98" stroke="rgba(255,255,255,0.18)" stroke-width="26" stroke-linecap="round" fill="none" />
+                        <path d="M-20,138 Q100,132 165,90 T265,75 T375,115 T490,98" stroke="#143425" stroke-width="22" stroke-linecap="round" fill="none" />
 
                         <!-- Connecting Roadway -->
-                        <path d="M140,88 L230,145 L380,125" stroke="rgba(255,255,255,0.15)" stroke-width="14" stroke-linecap="round" fill="none" />
-                        <path d="M140,88 L230,145 L380,125" stroke="#163828" stroke-width="11" stroke-linecap="round" fill="none" />
+                        <path d="M165,90 L255,148 L405,128" stroke="rgba(255,255,255,0.15)" stroke-width="14" stroke-linecap="round" fill="none" />
+                        <path d="M165,90 L255,148 L405,128" stroke="#163828" stroke-width="11" stroke-linecap="round" fill="none" />
 
                         <!-- Center Road Dashes -->
-                        <path d="M-20,135 Q90,130 140,88 T240,75 T350,115 T480,100" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="5 5" fill="none" />
-                        <path d="M140,88 L230,145 L380,125" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-dasharray="4 4" fill="none" />
+                        <path d="M-20,138 Q100,132 165,90 T265,75 T375,115 T490,98" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="5 5" fill="none" />
+                        <path d="M165,90 L255,148 L405,128" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-dasharray="4 4" fill="none" />
 
                         <!-- Progress / Route Track (White Dashed Journey Line) -->
-                        <path d="M75,148 Q105,115 140,115 T215,90 T275,108" stroke="#EAF4EE" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" fill="none" />
+                        <path d="M135,144 Q165,114 205,112 T265,92 T310,104" stroke="#EAF4EE" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" fill="none" />
 
                         <!-- Start Point Node (Initial Report) -->
-                        <circle cx="75" cy="148" r="6" fill="#F4F9F5" stroke="#1E4433" stroke-width="2" />
-                        <circle cx="75" cy="148" r="2.5" fill="#2D6A4F" />
+                        <circle cx="135" cy="144" r="6" fill="#F4F9F5" stroke="#1E4433" stroke-width="2" />
+                        <circle cx="135" cy="144" r="2.5" fill="#2D6A4F" />
 
                         <!-- Mid Point Node -->
-                        <circle cx="140" cy="115" r="4.5" fill="#E2F0E7" stroke="#1E4433" stroke-width="1.5" />
+                        <circle cx="205" cy="112" r="4.5" fill="#E2F0E7" stroke="#1E4433" stroke-width="1.5" />
 
                         <!-- Destination Node: TUNTAS / Resolved Checkmark Badge -->
-                        <g transform="translate(275, 108)">
+                        <g transform="translate(310, 104)">
                             <!-- Soft Pulse Glow -->
                             <circle cx="0" cy="0" r="16" fill="rgba(82, 183, 136, 0.25)" />
                             <!-- Clay Button Node -->
@@ -110,7 +108,7 @@
             </div>
 
             <!-- Mobile Only: Bottom CTA Button to trigger Slide-Up Login Sheet -->
-            <div class="lg:hidden mt-6 pt-1">
+            <div class="lg:hidden">
                 <button
                     type="button"
                     onclick="openLoginDrawer()"

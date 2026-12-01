@@ -155,28 +155,24 @@
             <!-- ================= SHARED TOP HEADER BAR (Responsive Mobile + Desktop) ================= -->
             <section class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 sm:gap-4 mb-5 xl:mb-6">
                 <!-- Title & Breadcrumb & Territory Badge -->
-                <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                    <div class="lg:hidden clay-icon-mint w-10 h-10 rounded-[14px] flex items-center justify-center text-[#1B4332] shrink-0" aria-hidden="true">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="order-1 min-w-0 flex-1">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide max-w-full truncate">
+                        <svg class="lg:hidden w-3.5 h-3.5 text-[#1B4332] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                             <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
                         </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="block text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide truncate">
-                            <span class="lg:hidden font-extrabold text-[#245640]">TUNTAS • RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
-                            <span class="hidden lg:inline">Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}</span>
-                        </span>
-                        <div class="flex items-center gap-2.5 mt-0.5">
-                            <h2 class="text-lg sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight truncate">
-                                @yield('header-title', 'Dashboard Warga')
-                            </h2>
-                            <!-- RT / RW Neumorphic Pill Badge (Desktop inline with title) -->
-                            <div class="hidden lg:flex neu-pill-tag px-2.5 py-1 items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0 whitespace-nowrap">
-                                <span>RT {{ $rtNomor ?? '02' }}</span>
-                                <span class="w-1 h-1 rounded-full bg-[#8EA598]"></span>
-                                <span>RW {{ $rwNomor ?? '05' }}</span>
-                            </div>
+                        <span class="lg:hidden font-extrabold text-[#245640] truncate">TUNTAS • RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
+                        <span class="hidden lg:inline">Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}</span>
+                    </span>
+                    <div class="flex items-center gap-2.5 mt-0.5">
+                        <h2 class="text-[22px] sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight leading-tight truncate">
+                            @yield('header-title', 'Dashboard Warga')
+                        </h2>
+                        <!-- RT / RW Neumorphic Pill Badge (Desktop inline with title) -->
+                        <div class="hidden lg:flex neu-pill-tag px-2.5 py-1 items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0 whitespace-nowrap">
+                            <span>RT {{ $rtNomor ?? '02' }}</span>
+                            <span class="w-1 h-1 rounded-full bg-[#8EA598]"></span>
+                            <span>RW {{ $rwNomor ?? '05' }}</span>
                         </div>
                     </div>
                 </div>

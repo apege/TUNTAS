@@ -359,13 +359,121 @@
     </main>
 
     <!-- =========================================================================
-         MOBILE BOTTOM NAVIGATION BAR (Visible on < lg, replaces hamburger drawer)
+         MOBILE "LAINNYA" BOTTOM SHEET (Replaces drawer on < lg)
          ========================================================================= -->
+    <div id="mobile-more-backdrop"
+         onclick="toggleMobileMoreSheet(false)"
+         class="lg:hidden fixed inset-0 z-50 bg-[#122A1E]/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
+         aria-hidden="true">
+    </div>
+
+    <section id="mobile-more-sheet"
+             aria-label="Menu Lainnya"
+             aria-hidden="true"
+             class="lg:hidden fixed inset-x-0 bottom-0 z-50 hidden translate-y-full transition-transform duration-250 ease-out px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div class="clay-card-content rounded-[28px] p-4 sm:p-5 space-y-4 shadow-2xl border border-white/95">
+            <!-- Handle & Header -->
+            <div class="flex flex-col items-center">
+                <span class="w-10 h-1 rounded-full bg-[#CFC8BB] mb-3" aria-hidden="true"></span>
+                <div class="w-full flex items-center justify-between">
+                    <div>
+                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Menu Tambahan</span>
+                        <h3 class="text-sm font-black text-[#122A1E]">Ruang Warga Lainnya</h3>
+                    </div>
+                    <button type="button"
+                            onclick="toggleMobileMoreSheet(false)"
+                            class="clay-pill w-8 h-8 flex items-center justify-center text-xs font-bold text-[#52665B]"
+                            aria-label="Tutup menu lainnya">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compact Wilayah & Akun Card -->
+            <div class="clay-territory-card p-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-[#D8F3DC] text-[#1B4332] font-black text-xs flex items-center justify-center border border-white shrink-0">
+                        {{ $initials ?? 'SA' }}
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-black text-[#142D21] truncate">{{ $user->nama ?? 'Siti Aminah' }}</span>
+                        <span class="block text-[11px] text-[#60776C] truncate">RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }} • {{ $kelurahan ?? 'Sukamaju' }}</span>
+                    </div>
+                </div>
+                <span class="neu-pill-tag px-2.5 py-1 text-[10px] font-extrabold text-[#1B4332] shrink-0">Warga</span>
+            </div>
+
+            <!-- Secondary Menu Grid -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <a href="{{ route('warga.peta.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('warga.peta.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-mint w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Peta Wilayah</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Sebaran laporan</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('warga.profil.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('warga.profil.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-blue w-9 h-9 flex items-center justify-center text-[#1D4ED8] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Profil Saya</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Akun &amp; sandi</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('warga.dashboard') }}#panduan"
+                   onclick="toggleMobileMoreSheet(false)"
+                   class="clay-item-card p-3 flex items-center gap-2.5">
+                    <div class="clay-icon-amber w-9 h-9 flex items-center justify-center text-[#B45309] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Panduan</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Alur penanganan</span>
+                    </div>
+                </a>
+
+                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit" class="clay-item-card w-full p-3 flex items-center gap-2.5 text-left">
+                        <div class="w-9 h-9 rounded-[14px] bg-gradient-to-br from-[#FFF5F5] to-[#FEE2E2] border border-white/80 shadow-xs flex items-center justify-center text-[#B91C1C] shrink-0">
+                            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-extrabold text-[#9E2A2B] truncate">Keluar</span>
+                            <span class="block text-[10px] text-[#7F5A5A] truncate">Tutup sesi</span>
+                        </div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         MOBILE BOTTOM NAVIGATION BAR (5 Symmetrical Slots + Center QRIS Lapor)
+         ========================================================================= -->
+    @php
+        $isMoreActive = request()->routeIs('warga.peta.*') || request()->routeIs('warga.profil.*');
+    @endphp
     <nav aria-label="Navigasi Utama Mobile"
-         class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-1.5 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-6 items-end text-[#52665B]">
-        <!-- Beranda -->
+         class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-[#52665B]">
+        <!-- 1. Beranda -->
         <a href="{{ route('warga.dashboard') }}"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+           class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
             <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.dashboard') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
                 <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                     <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -377,9 +485,9 @@
             <span class="text-[10px] leading-none">Beranda</span>
         </a>
 
-        <!-- Laporan Saya -->
+        <!-- 2. Laporan -->
         <a href="{{ route('warga.laporan.index') }}"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors relative {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+           class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
             <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.laporan.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
                 <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -388,33 +496,22 @@
             <span class="text-[10px] leading-none">Laporan</span>
         </a>
 
-        <!-- Buat Laporan (Highlight Action) -->
+        <!-- 3. Center QRIS-style Raised Action (Buat Laporan) -->
         <a href="{{ route('warga.laporan.create') }}"
-           class="flex flex-col items-center justify-center gap-1 py-0.5 rounded-xl group {{ request()->routeIs('warga.laporan.create') ? 'text-[#1B4332] font-black' : 'text-[#1B4332] font-bold' }}"
+           class="flex flex-col items-center justify-end gap-1 pb-1 -mt-7 group"
            aria-label="Buat Laporan Baru">
-            <span class="clay-btn-fab w-9 h-8 rounded-xl flex items-center justify-center text-white {{ request()->routeIs('warga.laporan.create') ? 'ring-2 ring-[#2D6A4F]/50' : '' }} transition-transform active:scale-95">
-                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.8">
+            <span class="clay-btn-fab w-14 h-14 rounded-full flex items-center justify-center text-white border-[3px] border-[#F8F6F1] {{ request()->routeIs('warga.laporan.create') ? 'ring-4 ring-[#2D6A4F]/35' : '' }} transition-transform active:scale-95">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.8">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
             </span>
-            <span class="text-[10px] leading-none">Lapor</span>
+            <span class="text-[10px] leading-none {{ request()->routeIs('warga.laporan.create') ? 'font-black text-[#1B4332]' : 'font-extrabold text-[#1B4332]' }}">Lapor</span>
         </a>
 
-        <!-- Peta Lingkungan -->
-        <a href="{{ route('warga.peta.index') }}"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.peta.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
-            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.peta.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
-                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.peta.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                </svg>
-            </span>
-            <span class="text-[10px] leading-none">Peta</span>
-        </a>
-
-        <!-- Pengumuman -->
+        <!-- 4. Warta (Pengumuman) -->
         <a href="{{ route('warga.pengumuman.index') }}"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+           class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
             <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.pengumuman.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
                 <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -423,16 +520,22 @@
             <span class="text-[10px] leading-none">Warta</span>
         </a>
 
-        <!-- Profil Saya -->
-        <a href="{{ route('warga.profil.index') }}"
-           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.profil.*') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
-            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.profil.*') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
-                <span class="w-5 h-5 rounded-full {{ request()->routeIs('warga.profil.*') ? 'bg-[#1B4332] text-white' : 'bg-[#D8F3DC] text-[#1B4332]' }} font-black text-[9px] flex items-center justify-center">
-                    {{ $initials ?? 'SA' }}
-                </span>
+        <!-- 5. Lainnya (More Sheet Trigger) -->
+        <button type="button"
+                id="mobile-more-trigger"
+                onclick="toggleMobileMoreSheet()"
+                aria-expanded="false"
+                aria-controls="mobile-more-sheet"
+                class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ $isMoreActive ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ $isMoreActive ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <svg class="w-4.5 h-4.5 {{ $isMoreActive ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <circle cx="5" cy="12" r="1.5" fill="currentColor"></circle>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                    <circle cx="19" cy="12" r="1.5" fill="currentColor"></circle>
+                </svg>
             </span>
-            <span class="text-[10px] leading-none">Profil</span>
-        </a>
+            <span class="text-[10px] leading-none">Lainnya</span>
+        </button>
     </nav>
 </div>
 
@@ -440,6 +543,48 @@
      SHARED SCRIPTS (Interactivity, Notifications)
      ========================================================================= -->
 <script>
+    function toggleMobileMoreSheet(forceState) {
+        const sheet = document.getElementById('mobile-more-sheet');
+        const backdrop = document.getElementById('mobile-more-backdrop');
+        const trigger = document.getElementById('mobile-more-trigger');
+        if (!sheet || !backdrop) return;
+
+        const isCurrentlyClosed = sheet.classList.contains('hidden');
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyClosed;
+
+        if (shouldOpen) {
+            backdrop.classList.remove('hidden');
+            sheet.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                sheet.classList.remove('translate-y-full');
+            });
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            sheet.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        } else {
+            backdrop.classList.add('opacity-0');
+            sheet.classList.add('translate-y-full');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            sheet.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            setTimeout(() => {
+                if (sheet.classList.contains('translate-y-full')) {
+                    backdrop.classList.add('hidden');
+                    sheet.classList.add('hidden');
+                }
+            }, 220);
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const sheet = document.getElementById('mobile-more-sheet');
+            if (sheet && !sheet.classList.contains('hidden')) {
+                toggleMobileMoreSheet(false);
+            }
+        }
+    });
 
     function toggleNotificationDropdown(event) {
         if (event) {

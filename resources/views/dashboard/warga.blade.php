@@ -2,15 +2,49 @@
 
 @section('header-title', 'Dashboard Warga')
 
+@push('styles')
+<style>
+    .hero-scenic-bg {
+        background: linear-gradient(180deg, #DDF0E5 0%, #CDE5D7 100%);
+    }
+
+    .hero-scenic-img {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000 44%);
+        mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000 44%);
+    }
+
+    @media (min-width: 768px) {
+        .hero-scenic-img {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+    }
+</style>
+@endpush
+
 @section('warga-content')
     <!-- ================= HERO BANNER ================= -->
-    <section class="clay-hero-banner p-4 sm:p-5 lg:p-6 mb-5 xl:mb-6 relative overflow-hidden">
-        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-4 sm:gap-6 relative z-10">
-            
+    <section class="clay-hero-banner hero-scenic-bg p-5 sm:p-6 lg:p-7 pb-44 sm:pb-48 md:pb-7 md:min-h-[230px] lg:min-h-[250px] mb-5 xl:mb-6 relative overflow-hidden flex items-center">
+        <!-- Full-Bleed Scenic 3D Clay Garden Background -->
+        <img
+            src="{{ asset('images/hero-village-clay.jpg') }}"
+            alt="Suasana taman lingkungan warga TUNTAS"
+            loading="eager"
+            decoding="async"
+            class="hero-scenic-img absolute inset-x-0 bottom-0 h-56 sm:h-64 md:inset-0 md:h-full w-full object-cover object-[82%_bottom] md:object-[78%_68%] select-none pointer-events-none"
+        >
+
+        <!-- Subtle Left Readability Scrim (Desktop) -->
+        <div class="hidden md:block absolute inset-0 bg-gradient-to-r from-[#DCEFE4]/80 via-[#D5EBDD]/30 to-transparent pointer-events-none"></div>
+
+        <!-- Claymorphic Glossy Inner Bevel Overlay -->
+        <div class="absolute inset-0 rounded-[32px] pointer-events-none z-20 shadow-[inset_2.5px_3px_6px_rgba(255,255,255,0.58),inset_-4px_-5px_10px_rgba(78,118,92,0.28)]"></div>
+
+        <div class="w-full relative z-10">
             <!-- Left Hero Content -->
-            <div class="md:col-span-7 space-y-3 sm:space-y-3.5">
-                <!-- Date & Location Badge (Clean, no AI slop pulse dot) -->
-                <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/40 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#143525] border border-white/50 shadow-2xs">
+            <div class="max-w-lg space-y-3 sm:space-y-3.5">
+                <!-- Date & Location Badge -->
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#143525] border border-white/70 shadow-2xs">
                     <span>{{ $tanggalHariIni ?? 'Senin, 23 November 2026' }} • RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
                 </div>
 
@@ -19,34 +53,20 @@
                     <h3 class="text-xl sm:text-2xl lg:text-3xl font-black text-[#122A1E] tracking-tight leading-tight">
                         Selamat datang, {{ $namaPanggilan ?? 'Siti' }}
                     </h3>
-                    <p class="text-xs sm:text-sm text-[#385244] leading-relaxed max-w-lg font-normal">
+                    <p class="text-xs sm:text-sm text-[#2D4739] leading-relaxed max-w-md font-medium">
                         Lingkungan yang nyaman dimulai dari kepedulian kita bersama.
                     </p>
                 </div>
 
                 <!-- Action Button -->
                 <div class="pt-0.5">
-                    <a href="{{ route('warga.laporan.create') }}" 
+                    <a href="{{ route('warga.laporan.create') }}"
                        class="clay-btn-green inline-flex items-center gap-2 px-5 py-2.5 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all">
                         <span>Laporkan Masalah</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>
                     </a>
-                </div>
-            </div>
-
-            <!-- Right Hero Graphic: Generated 3D Claymorphic Village Illustration -->
-            <div class="md:col-span-5 flex items-center justify-center relative">
-                <div class="w-full max-w-[300px] sm:max-w-[340px] xl:max-w-[390px] flex items-center justify-center">
-                    <img
-                        src="{{ asset('images/hero-village-clay.jpg') }}"
-                        alt="Ilustrasi 3D lingkungan perumahan warga TUNTAS"
-                        loading="eager"
-                        decoding="async"
-                        class="w-full h-auto object-contain scale-105 select-none pointer-events-none"
-                        style="-webkit-mask-image: radial-gradient(ellipse 84% 80% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 84% 80% at 50% 52%, #000 58%, transparent 100%);"
-                    >
                 </div>
             </div>
         </div>

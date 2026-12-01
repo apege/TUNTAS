@@ -172,10 +172,10 @@
             </div>
 
             @if ($laporanTerbaru->isNotEmpty())
-                <!-- Dynamic Report List -->
+                <!-- Dynamic Report List (Capped to 2 items on mobile, scrollable on desktop) -->
                 <div class="flex-1 lg:overflow-y-auto py-3 space-y-3 px-1 -mx-1 lg:pr-1.5 custom-scrollbar min-h-0">
                     @foreach ($laporanTerbaru as $lap)
-                        <div class="clay-item-card p-3.5 sm:p-4">
+                        <div class="clay-item-card p-3.5 sm:p-4 {{ $loop->index >= 2 ? 'hidden lg:block' : '' }}">
                             <!-- Top Row: Code & Status Badge (Never Truncated) -->
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-black text-[#1E3A2B] font-mono tracking-tight bg-[#EFECE5] px-2 py-0.5 rounded-md border border-white/70 shrink-0">
@@ -210,6 +210,15 @@
                             </div>
                         </div>
                     @endforeach
+
+                    @if (($stats['total'] ?? $laporanTerbaru->count()) > 2)
+                        <div class="lg:hidden pt-1 text-center">
+                            <a href="{{ route('warga.laporan.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#245640] hover:text-[#122A1E]">
+                                <span>Lihat {{ ($stats['total'] ?? $laporanTerbaru->count()) - 2 }} laporan lainnya</span>
+                                <span>→</span>
+                            </a>
+                        </div>
+                    @endif
                 </div>
             @else
                 <!-- Empty State View -->
@@ -263,10 +272,10 @@
             </div>
 
             @if ($pengumumanTerbaru->isNotEmpty())
-                <!-- Dynamic Announcement List -->
+                <!-- Dynamic Announcement List (Capped to 2 items on mobile, scrollable on desktop) -->
                 <div class="flex-1 lg:overflow-y-auto py-3 space-y-3 px-1 -mx-1 lg:pr-1.5 custom-scrollbar min-h-0">
                     @foreach ($pengumumanTerbaru as $pengumuman)
-                        <div class="clay-item-card p-3.5 sm:p-4">
+                        <div class="clay-item-card p-3.5 sm:p-4 {{ $loop->index >= 2 ? 'hidden lg:block' : '' }}">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                                 <div class="flex items-center gap-2">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide {{ $pengumuman->jenis_badge['bg'] }} {{ $pengumuman->jenis_badge['text'] }}">
@@ -288,6 +297,15 @@
                             </div>
                         </div>
                     @endforeach
+
+                    @if ($pengumumanTerbaru->count() > 2)
+                        <div class="lg:hidden pt-1 text-center">
+                            <a href="{{ route('warga.pengumuman.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#245640] hover:text-[#122A1E]">
+                                <span>Lihat {{ $pengumumanTerbaru->count() - 2 }} pengumuman lainnya</span>
+                                <span>→</span>
+                            </a>
+                        </div>
+                    @endif
                 </div>
             @else
                 <!-- Empty State View -->

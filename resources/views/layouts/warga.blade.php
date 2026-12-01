@@ -206,8 +206,10 @@
                         </button>
 
                         <!-- Notification Dropdown Menu -->
-                        <div id="notification-dropdown-menu" 
-                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 clay-card-content p-3 sm:p-4 z-50 shadow-2xl border border-white/95 text-left">
+                        <div id="notification-dropdown-menu"
+                             data-clay-dropdown
+                             data-clay-trigger="notification-toggle-btn"
+                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] clay-card-content p-3 sm:p-4 z-[1100] shadow-2xl border border-white/95 text-left">
                             <div class="flex items-center justify-between pb-3 border-b border-[#E3DDD1]">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-black text-[#122A1E]">Pemberitahuan</h3>
@@ -306,8 +308,10 @@
                             </svg>
                         </button>
 
-                        <div id="profile-dropdown-menu" 
-                             class="hidden absolute right-0 mt-2 w-56 clay-card-content p-3 z-50 shadow-2xl border border-white/95 text-left">
+                        <div id="profile-dropdown-menu"
+                             data-clay-dropdown
+                             data-clay-trigger="profile-toggle-btn"
+                             class="hidden absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] clay-card-content p-3 z-[1100] shadow-2xl border border-white/95 text-left">
                             <div class="px-2.5 py-2 border-b border-[#E3DDD1]">
                                 <span class="block text-xs font-black text-[#142D21] truncate">{{ $user->nama ?? 'Siti Aminah' }}</span>
                                 <span class="block text-[11px] text-[#60776C] truncate mt-0.5">{{ $user->email ?? 'warga@tuntas.id' }}</span>
@@ -565,13 +569,54 @@
         }
     }
 
+    window.clampDropdownToViewport = function(menu) {
+        if (!menu || menu.classList.contains('hidden')) return;
+        menu.style.transform = '';
+        const rect = menu.getBoundingClientRect();
+        const padding = 12;
+        const vw = window.innerWidth;
+
+        if (rect.left < padding) {
+            menu.style.transform = 'translateX(' + Math.ceil(padding - rect.left) + 'px)';
+        } else if (rect.right > vw - padding) {
+            menu.style.transform = 'translateX(' + Math.floor((vw - padding) - rect.right) + 'px)';
+        }
+    };
+
+    window.closeAllWargaDropdowns = function(exceptId) {
+        document.querySelectorAll('[data-clay-dropdown], .clay-dropdown-panel').forEach(function(menu) {
+            if (exceptId && menu.id === exceptId) return;
+            if (!menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+                menu.style.transform = '';
+            }
+            const triggerId = menu.getAttribute('data-clay-trigger');
+            if (triggerId) {
+                const btn = document.getElementById(triggerId);
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+            const chevronId = menu.getAttribute('data-clay-chevron');
+            if (chevronId) {
+                const chev = document.getElementById(chevronId);
+                if (chev) chev.classList.remove('rotate-180');
+            }
+        });
+    };
+
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             const sheet = document.getElementById('mobile-more-sheet');
             if (sheet && !sheet.classList.contains('hidden')) {
                 toggleMobileMoreSheet(false);
             }
+            window.closeAllWargaDropdowns();
         }
+    });
+
+    window.addEventListener('resize', function() {
+        document.querySelectorAll('[data-clay-dropdown]:not(.hidden)').forEach(function(menu) {
+            window.clampDropdownToViewport(menu);
+        });
     });
 
     function toggleNotificationDropdown(event) {
@@ -580,20 +625,20 @@
         }
 
         const notifMenu = document.getElementById('notification-dropdown-menu');
-        const profileMenu = document.getElementById('profile-dropdown-menu');
         const notifBtn = document.getElementById('notification-toggle-btn');
-        const profileBtn = document.getElementById('profile-toggle-btn');
         if (!notifMenu) return;
 
-        if (profileMenu && !profileMenu.classList.contains('hidden')) {
-            profileMenu.classList.add('hidden');
-            if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
-        }
+        window.closeAllWargaDropdowns('notification-dropdown-menu');
 
         const isHidden = notifMenu.classList.contains('hidden');
         notifMenu.classList.toggle('hidden');
         if (notifBtn) {
             notifBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        }
+        if (isHidden) {
+            window.clampDropdownToViewport(notifMenu);
+        } else {
+            notifMenu.style.transform = '';
         }
     }
 
@@ -603,43 +648,36 @@
         }
 
         const menu = document.getElementById('profile-dropdown-menu');
-        const notifMenu = document.getElementById('notification-dropdown-menu');
         const profileBtn = document.getElementById('profile-toggle-btn');
-        const notifBtn = document.getElementById('notification-toggle-btn');
         if (!menu) return;
 
-        if (notifMenu && !notifMenu.classList.contains('hidden')) {
-            notifMenu.classList.add('hidden');
-            if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
-        }
+        window.closeAllWargaDropdowns('profile-dropdown-menu');
 
         const isHidden = menu.classList.contains('hidden');
         menu.classList.toggle('hidden');
         if (profileBtn) {
             profileBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
         }
+        if (isHidden) {
+            window.clampDropdownToViewport(menu);
+        } else {
+            menu.style.transform = '';
+        }
     }
 
     document.addEventListener('click', function(e) {
-        const profileMenu = document.getElementById('profile-dropdown-menu');
-        const notifMenu = document.getElementById('notification-dropdown-menu');
         const notifContainer = document.getElementById('notification-dropdown-container');
         const profileContainer = document.getElementById('profile-dropdown-container');
-        const profileBtn = document.getElementById('profile-toggle-btn');
-        const notifBtn = document.getElementById('notification-toggle-btn');
+        const notifMenu = document.getElementById('notification-dropdown-menu');
+        const profileMenu = document.getElementById('profile-dropdown-menu');
 
-        if (profileMenu && !profileMenu.classList.contains('hidden')) {
-            if (!profileContainer || !profileContainer.contains(e.target)) {
-                profileMenu.classList.add('hidden');
-                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
-            }
+        if (profileMenu && !profileMenu.classList.contains('hidden') && (!profileContainer || !profileContainer.contains(e.target))) {
+            window.closeAllWargaDropdowns();
+            return;
         }
 
-        if (notifMenu && !notifMenu.classList.contains('hidden')) {
-            if (!notifContainer || !notifContainer.contains(e.target)) {
-                notifMenu.classList.add('hidden');
-                if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
-            }
+        if (notifMenu && !notifMenu.classList.contains('hidden') && (!notifContainer || !notifContainer.contains(e.target))) {
+            window.closeAllWargaDropdowns();
         }
     });
 

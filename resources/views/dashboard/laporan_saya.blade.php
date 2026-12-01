@@ -53,7 +53,9 @@
                 </button>
 
                 <div id="filter-kategori-menu"
-                     class="clay-dropdown-panel hidden absolute right-0 sm:left-0 mt-2 w-52 p-2 z-30 space-y-1">
+                     data-clay-dropdown
+                     data-clay-chevron="filter-kategori-chevron"
+                     class="clay-dropdown-panel hidden absolute left-0 mt-2 w-52 max-w-[calc(100vw-1.5rem)] p-2 z-[1050] space-y-1">
                     <a href="{{ route('warga.laporan.index', array_filter(['status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null, 'sort' => $sort !== 'terbaru' ? $sort : null])) }}"
                        class="clay-dropdown-option px-3 py-2 flex items-center justify-between text-xs font-bold text-[#142D21] {{ $activeKategori === 'semua' ? 'is-selected' : '' }}">
                         <span>Semua Kategori</span>
@@ -92,7 +94,9 @@
                 </button>
 
                 <div id="filter-sort-menu"
-                     class="clay-dropdown-panel hidden absolute right-0 mt-2 w-48 p-2 z-30 space-y-1">
+                     data-clay-dropdown
+                     data-clay-chevron="filter-sort-chevron"
+                     class="clay-dropdown-panel hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 max-w-[calc(100vw-1.5rem)] p-2 z-[1050] space-y-1">
                     @foreach ($sortLabels as $sortKey => $sortLabel)
                         <a href="{{ route('warga.laporan.index', array_filter(['status' => $activeStatus !== 'semua' ? $activeStatus : null, 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'q' => $search !== '' ? $search : null, 'sort' => $sortKey !== 'terbaru' ? $sortKey : null])) }}"
                            class="clay-dropdown-option px-3 py-2 flex items-center justify-between text-xs font-semibold text-[#142D21] {{ $sort === $sortKey ? 'is-selected' : '' }}">
@@ -494,20 +498,23 @@
 
         window.toggleFilterDropdown = function (kind, event) {
             if (event) event.stopPropagation();
-            const otherKind = kind === 'kategori' ? 'sort' : 'kategori';
+            const targetId = 'filter-' + kind + '-menu';
+            if (typeof window.closeAllWargaDropdowns === 'function') {
+                window.closeAllWargaDropdowns(targetId);
+            }
 
-            const otherMenu = document.getElementById('filter-' + otherKind + '-menu');
-            const otherChevron = document.getElementById('filter-' + otherKind + '-chevron');
-            if (otherMenu) otherMenu.classList.add('hidden');
-            if (otherChevron) otherChevron.classList.remove('rotate-180');
-
-            const menu = document.getElementById('filter-' + kind + '-menu');
+            const menu = document.getElementById(targetId);
             const chevron = document.getElementById('filter-' + kind + '-chevron');
             if (!menu) return;
 
             const isHidden = menu.classList.contains('hidden');
             menu.classList.toggle('hidden');
             if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+            if (isHidden && typeof window.clampDropdownToViewport === 'function') {
+                window.clampDropdownToViewport(menu);
+            } else {
+                menu.style.transform = '';
+            }
         };
 
         document.addEventListener('click', function (e) {

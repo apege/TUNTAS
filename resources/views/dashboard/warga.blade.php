@@ -36,137 +36,17 @@
                 </div>
             </div>
 
-            <!-- Right Hero Graphic: High-Fidelity Claymorphic Village Illustration -->
+            <!-- Right Hero Graphic: Generated 3D Claymorphic Village Illustration -->
             <div class="md:col-span-5 flex items-center justify-center relative">
-                <div class="w-full max-w-[240px] sm:max-w-[280px] xl:max-w-[320px] h-32 sm:h-36 xl:h-40 relative flex items-center justify-center">
-                    
-                    <!-- Clay SVG Village Artwork -->
-                    <svg class="w-full h-full drop-shadow-md" viewBox="0 0 380 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <!-- Sun Glow & Shadow -->
-                            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#FDE68A" />
-                                <stop offset="65%" stop-color="#F59E0B" />
-                                <stop offset="100%" stop-color="#D97706" />
-                            </radialGradient>
-                            <!-- Cloud Gradient -->
-                            <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#FFFFFF" />
-                                <stop offset="100%" stop-color="#E2EDE6" />
-                            </linearGradient>
-                            <!-- House 1 Roof Gradient -->
-                            <linearGradient id="roofGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#3D7D5E" />
-                                <stop offset="100%" stop-color="#1B4332" />
-                            </linearGradient>
-                            <!-- House Wall Gradient -->
-                            <linearGradient id="wallGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#FFFFFF" />
-                                <stop offset="100%" stop-color="#EAE5DC" />
-                            </linearGradient>
-                            <!-- Tree Foliage Gradient -->
-                            <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#84C7A3" />
-                                <stop offset="100%" stop-color="#468866" />
-                            </linearGradient>
-                            <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#99D9B6" />
-                                <stop offset="100%" stop-color="#559976" />
-                            </linearGradient>
-                            <!-- Ground Hill Gradient -->
-                            <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#CFE4D6" />
-                                <stop offset="100%" stop-color="#B8D6C2" />
-                            </linearGradient>
-                            <filter id="claySoftShadow" x="-10%" y="-10%" width="125%" height="125%">
-                                <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#1B4332" flood-opacity="0.15"/>
-                            </filter>
-                        </defs>
-
-                        <!-- Sun (Clay Sphere) -->
-                        <circle cx="340" cy="55" r="22" fill="url(#sunGlow)" filter="url(#claySoftShadow)" />
-
-                        <!-- Floating Soft Clouds -->
-                        <g opacity="0.9" filter="url(#claySoftShadow)">
-                            <path d="M280 65 C280 57, 288 52, 296 54 C300 48, 308 48, 314 52 C320 50, 328 54, 328 62 C332 64, 332 70, 328 72 C326 74, 282 74, 280 65 Z" fill="url(#cloudGrad)" />
-                        </g>
-
-                        <!-- Floating Leaf Badge (Top Right) -->
-                        <g transform="translate(305, 30)" filter="url(#claySoftShadow)">
-                            <rect width="36" height="36" rx="12" fill="#E8F4EC" stroke="#FFFFFF" stroke-width="1.5" />
-                            <path d="M17 26A6.5 6.5 0 0 1 15.8 13.1C21 12 22.5 11.5 24 9.5c.8 1.8 1.8 3.7 1.8 7 0 4.8-4.2 9.5-8.8 9.5Z" fill="none" stroke="#2D6A4F" stroke-width="1.8" />
-                            <path d="M9 27c0-2.5 1.5-4.5 4-5" fill="none" stroke="#2D6A4F" stroke-width="1.8" stroke-linecap="round"/>
-                        </g>
-
-                        <!-- Rolling Base Ground (Clay Mound) -->
-                        <ellipse cx="230" cy="225" rx="200" ry="60" fill="url(#groundGrad)" />
-
-                        <!-- Far Left Tree -->
-                        <g filter="url(#claySoftShadow)">
-                            <!-- Trunk -->
-                            <rect x="18" y="160" width="8" height="28" rx="4" fill="#9C826A" />
-                            <!-- Foliage -->
-                            <circle cx="22" cy="148" r="18" fill="url(#treeGrad2)" />
-                        </g>
-
-                        <!-- Mid-Left Tree -->
-                        <g filter="url(#claySoftShadow)">
-                            <rect x="58" y="152" width="9" height="36" rx="4" fill="#8C735D" />
-                            <ellipse cx="62" cy="135" rx="20" ry="24" fill="url(#treeGrad1)" />
-                        </g>
-
-                        <!-- House 1 (Main Big House) -->
-                        <g filter="url(#claySoftShadow)">
-                            <!-- Chimney -->
-                            <rect x="110" y="98" width="10" height="20" rx="2" fill="#BA6F52" />
-                            <ellipse cx="115" cy="98" rx="6" ry="2" fill="#DFA38D" />
-                            
-                            <!-- Gable Roof -->
-                            <polygon points="120,86 195,130 45,130" fill="url(#roofGrad1)" />
-                            <polygon points="120,86 195,130 185,130 120,92" fill="#2D6A4F" opacity="0.4" />
-                            
-                            <!-- Main Body Walls -->
-                            <rect x="55" y="128" width="130" height="66" rx="6" fill="url(#wallGrad1)" stroke="#FFFFFF" stroke-width="1" />
-                            
-                            <!-- Windows -->
-                            <rect x="70" y="138" width="22" height="22" rx="4" fill="#C5E3D2" stroke="#FFFFFF" stroke-width="1.5" />
-                            <line x1="81" y1="138" x2="81" y2="160" stroke="#FFFFFF" stroke-width="1.2" />
-                            <line x1="70" y1="149" x2="92" y2="149" stroke="#FFFFFF" stroke-width="1.2" />
-
-                            <rect x="148" y="138" width="22" height="22" rx="4" fill="#C5E3D2" stroke="#FFFFFF" stroke-width="1.5" />
-                            <line x1="159" y1="138" x2="159" y2="160" stroke="#FFFFFF" stroke-width="1.2" />
-                            <line x1="148" y1="149" x2="170" y2="149" stroke="#FFFFFF" stroke-width="1.2" />
-
-                            <!-- Front Door -->
-                            <rect x="108" y="146" width="24" height="48" rx="4" fill="#D39E82" stroke="#FFFFFF" stroke-width="1" />
-                            <circle cx="127" cy="170" r="2" fill="#6B432C" />
-                        </g>
-
-                        <!-- House 2 (Adjacent Neighbor House) -->
-                        <g filter="url(#claySoftShadow)">
-                            <!-- Roof -->
-                            <polygon points="230,98 285,134 175,134" fill="url(#roofGrad1)" />
-                            <!-- Walls -->
-                            <rect x="185" y="132" width="90" height="62" rx="6" fill="url(#wallGrad1)" stroke="#FFFFFF" stroke-width="1" />
-                            <!-- Window -->
-                            <rect x="198" y="142" width="20" height="20" rx="4" fill="#C5E3D2" stroke="#FFFFFF" stroke-width="1.5" />
-                            <line x1="208" y1="142" x2="208" y2="162" stroke="#FFFFFF" stroke-width="1.2" />
-                            <!-- Door -->
-                            <rect x="236" y="148" width="22" height="46" rx="4" fill="#D39E82" stroke="#FFFFFF" stroke-width="1" />
-                            <circle cx="251" cy="170" r="2" fill="#6B432C" />
-                        </g>
-
-                        <!-- Right Tree (Clay Sphere) -->
-                        <g filter="url(#claySoftShadow)">
-                            <rect x="306" y="148" width="10" height="40" rx="5" fill="#8C735D" />
-                            <circle cx="311" cy="132" r="22" fill="url(#treeGrad1)" />
-                        </g>
-
-                        <!-- Far Right Bush -->
-                        <g filter="url(#claySoftShadow)">
-                            <circle cx="348" cy="166" r="16" fill="url(#treeGrad2)" />
-                        </g>
-                    </svg>
+                <div class="w-full max-w-[300px] sm:max-w-[340px] xl:max-w-[390px] flex items-center justify-center">
+                    <img
+                        src="{{ asset('images/hero-village-clay.jpg') }}"
+                        alt="Ilustrasi 3D lingkungan perumahan warga TUNTAS"
+                        loading="eager"
+                        decoding="async"
+                        class="w-full h-auto object-contain scale-105 select-none pointer-events-none"
+                        style="-webkit-mask-image: radial-gradient(ellipse 84% 80% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 84% 80% at 50% 52%, #000 58%, transparent 100%);"
+                    >
                 </div>
             </div>
         </div>

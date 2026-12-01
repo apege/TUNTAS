@@ -4,183 +4,6 @@
 <div class="min-h-screen dashboard-canvas flex flex-col lg:flex-row antialiased relative selection:bg-[#245640] selection:text-white">
 
     <!-- =========================================================================
-         MOBILE TOPBAR (Visible on screens < lg)
-         ========================================================================= -->
-    <header class="lg:hidden sticky top-0 z-40 bg-[#FAF8F4]/90 backdrop-blur-md border-b border-[#E3DDD1] px-4 py-3 flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-3">
-            <!-- Mobile Menu Toggle Button (Clay Squircle) -->
-            <button type="button" 
-                    id="mobile-menu-btn"
-                    onclick="toggleMobileDrawer()" 
-                    class="clay-pill w-10 h-10 flex items-center justify-center text-[#1E3A2B] hover:text-[#142D21] focus:outline-none"
-                    aria-label="Buka menu navigasi">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-            </button>
-
-            <!-- Brand Logo & Name -->
-            <div class="flex items-center gap-2.5">
-                <div class="clay-badge-leaf w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                        <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                    </svg>
-                </div>
-                <div>
-                    <span class="block font-black text-base text-[#122A1E] tracking-tight leading-none">TUNTAS</span>
-                    <span class="text-[10px] text-[#60776C] font-semibold">Lingkungan Lebih Baik</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Side: Territory Pill & Profile Avatar -->
-        <div class="flex items-center gap-2">
-            <!-- RT / RW Pill Tag -->
-            <div class="neu-pill-tag px-2.5 py-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#1B4332]">
-                <span>RT {{ $rtNomor ?? '02' }}</span>
-                <span class="text-[#A2B3A8]">•</span>
-                <span>RW {{ $rwNomor ?? '05' }}</span>
-            </div>
-
-            <!-- Profile Avatar (Mobile) -> opens mobile drawer -->
-            <button type="button" 
-                    onclick="toggleMobileDrawer()" 
-                    class="clay-pill w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-[#1B4332] bg-[#E5F2E9] border border-white/80 active:scale-95 transition-transform"
-                    aria-label="Buka Menu Profil Warga">
-                {{ $initials ?? 'SA' }}
-            </button>
-        </div>
-    </header>
-
-    <!-- =========================================================================
-         MOBILE DRAWER / SLIDE-OVER (Visible when opened on < lg)
-         ========================================================================= -->
-    <div id="mobile-drawer-backdrop" 
-         onclick="toggleMobileDrawer()" 
-         class="fixed inset-0 z-50 bg-[#122A1E]/40 backdrop-blur-sm hidden transition-opacity duration-300 lg:hidden">
-    </div>
-
-    <aside id="mobile-drawer" 
-           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#FAF8F4] neu-sidebar p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out lg:hidden overflow-y-auto no-scrollbar">
-        <div class="space-y-6">
-            <!-- Drawer Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-[#E3DDD1]">
-                <div class="flex items-center gap-3">
-                    <div class="clay-badge-leaf w-10 h-10 flex items-center justify-center text-[#1B4332]">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                            <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="font-black text-lg text-[#122A1E]">TUNTAS</h2>
-                        <p class="text-xs text-[#60776C]">Portal Warga</p>
-                    </div>
-                </div>
-                <button type="button" 
-                        onclick="toggleMobileDrawer()" 
-                        class="clay-pill w-8 h-8 flex items-center justify-center text-[#55695E]"
-                        aria-label="Tutup menu">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Wilayah Anda Card -->
-            <div class="clay-territory-card p-4">
-                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E] mb-2">Wilayah Anda</span>
-                <div class="flex items-center gap-3">
-                    <div class="clay-icon-mint w-10 h-10 text-[#1B4332] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block font-black text-sm text-[#142D21]">RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
-                        <span class="block text-xs text-[#60776C]">Kelurahan {{ $kelurahan ?? 'Sukamaju' }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ruang Warga Navigation -->
-            <div class="space-y-1.5">
-                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E] px-2 mb-2">Ruang Warga</span>
-                
-                <a href="{{ route('warga.dashboard') }}" class="{{ request()->routeIs('warga.dashboard') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center gap-3 font-semibold text-sm">
-                    <svg class="w-4 h-4 {{ request()->routeIs('warga.dashboard') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                    </svg>
-                    <span>Beranda</span>
-                </a>
-
-                <a href="{{ route('warga.laporan.create') }}" class="{{ request()->routeIs('warga.laporan.create') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center gap-3 font-semibold text-sm">
-                    <svg class="w-4 h-4 {{ request()->routeIs('warga.laporan.create') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Buat Laporan</span>
-                </a>
-
-                <a href="{{ route('warga.laporan.index') }}" class="{{ request()->routeIs('warga.laporan.index') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center justify-between font-semibold text-sm">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('warga.laporan.index') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Laporan Saya</span>
-                    </div>
-                    <span class="{{ request()->routeIs('warga.laporan.index') ? 'bg-white/20 text-white' : 'neu-pill-tag text-[#142D21]' }} px-2 py-0.5 text-xs font-bold rounded-full">{{ $stats['total'] ?? $totalLaporanSaya ?? 0 }}</span>
-                </a>
-
-                <a href="{{ route('warga.peta.index') }}" class="{{ request()->routeIs('warga.peta.index') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center gap-3 font-semibold text-sm">
-                    <svg class="w-4 h-4 {{ request()->routeIs('warga.peta.index') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                    </svg>
-                    <span>Peta Lingkungan</span>
-                </a>
-
-                <a href="{{ route('warga.pengumuman.index') }}" class="{{ request()->routeIs('warga.pengumuman.index') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center gap-3 font-semibold text-sm">
-                    <svg class="w-4 h-4 {{ request()->routeIs('warga.pengumuman.index') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                    <span>Pengumuman</span>
-                </a>
-
-                <a href="{{ route('warga.profil.index') }}" class="{{ request()->routeIs('warga.profil.*') ? 'clay-nav-active' : 'neu-nav-item' }} px-4 py-3 flex items-center gap-3 font-semibold text-sm">
-                    <svg class="w-4 h-4 {{ request()->routeIs('warga.profil.*') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Profil Saya</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Mobile Drawer Bottom: Logout & Info -->
-        <div class="pt-6 border-t border-[#E3DDD1] space-y-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-[#D8F3DC] text-[#1B4332] font-black flex items-center justify-center text-sm border border-white">
-                    {{ $initials ?? 'SA' }}
-                </div>
-                <div class="flex-1 min-w-0">
-                    <span class="block font-bold text-sm text-[#142D21] truncate">{{ $user->nama ?? 'Siti Aminah' }}</span>
-                    <span class="block text-xs text-[#60776C]">Warga RT {{ $rtNomor ?? '02' }}</span>
-                </div>
-            </div>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="clay-pill w-full py-2.5 text-center text-xs font-bold text-[#9E2A2B] hover:text-red-700">
-                    Keluar dari Akun
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    <!-- =========================================================================
          DESKTOP SIDEBAR (Identical dimensions across all pages: w-60 xl:w-68 2xl:w-72)
          ========================================================================= -->
     <aside class="hidden lg:flex w-60 xl:w-68 2xl:w-72 shrink-0 neu-sidebar min-h-screen p-4 xl:p-5 flex-col justify-between sticky top-0 h-screen overflow-y-auto no-scrollbar">
@@ -333,16 +156,22 @@
             <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-5 xl:mb-6">
                 <!-- Title & Breadcrumb & Territory Badge -->
                 <div class="flex items-center gap-3">
-                    <div>
-                        <span class="block text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide">
-                            Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}
+                    <div class="lg:hidden clay-badge-leaf w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0" aria-hidden="true">
+                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide truncate">
+                            <span class="lg:hidden font-extrabold text-[#1B4332]">TUNTAS • </span>Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}
                         </span>
-                        <div class="flex items-center gap-2.5 mt-0.5">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-0.5">
                             <h2 class="text-xl sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight">
                                 @yield('header-title', 'Dashboard Warga')
                             </h2>
                             <!-- RT / RW Neumorphic Pill Badge placed neatly next to title -->
-                            <div class="neu-pill-tag px-2.5 py-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0">
+                            <div class="neu-pill-tag px-2.5 py-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0 whitespace-nowrap">
                                 <span>RT {{ $rtNomor ?? '02' }}</span>
                                 <span class="w-1 h-1 rounded-full bg-[#8EA598]"></span>
                                 <span>RW {{ $rwNomor ?? '05' }}</span>
@@ -352,9 +181,9 @@
                 </div>
 
                 <!-- Right Header Actions (Search, Notification, Profile) -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="w-full lg:w-auto flex items-center gap-2 sm:gap-3 shrink-0">
                     <!-- Search Form -->
-                    <form action="@yield('search-action', route('warga.dashboard'))" method="GET" class="relative w-44 sm:w-56 md:w-64 lg:w-48 xl:w-64 m-0">
+                    <form action="@yield('search-action', route('warga.dashboard'))" method="GET" class="relative flex-1 min-w-0 sm:flex-none sm:w-56 md:w-64 lg:w-48 xl:w-64 m-0">
                         <div class="neu-search-input flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2">
                             <svg class="w-3.5 h-3.5 text-[#73877C] shrink-0 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -530,77 +359,87 @@
     </main>
 
     <!-- =========================================================================
-         MOBILE BOTTOM NAVIGATION DOCK (Visible on < lg)
+         MOBILE BOTTOM NAVIGATION BAR (Visible on < lg, replaces hamburger drawer)
          ========================================================================= -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-3 py-2 flex items-center justify-around text-[#52665B]">
+    <nav aria-label="Navigasi Utama Mobile"
+         class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-1.5 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-6 items-end text-[#52665B]">
         <!-- Beranda -->
-        <a href="{{ route('warga.dashboard') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : '' }}">
-            <svg class="w-5 h-5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            </svg>
-            <span class="text-[10px]">Beranda</span>
+        <a href="{{ route('warga.dashboard') }}"
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.dashboard') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+            </span>
+            <span class="text-[10px] leading-none">Beranda</span>
         </a>
 
-        <!-- Laporan -->
-        <a href="{{ route('warga.laporan.index') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332] font-black' : '' }}">
-            <svg class="w-5 h-5 {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span class="text-[10px]">Laporan</span>
+        <!-- Laporan Saya -->
+        <a href="{{ route('warga.laporan.index') }}"
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors relative {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.laporan.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.laporan.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </span>
+            <span class="text-[10px] leading-none">Laporan</span>
         </a>
 
-        <!-- Center Action Floating Clay Button (Buat Laporan) -->
-        <a href="{{ route('warga.laporan.create') }}" class="-mt-5 flex flex-col items-center group" aria-label="Buat Laporan Baru">
-            <div class="clay-btn-fab w-13 h-13 rounded-full flex items-center justify-center text-white {{ request()->routeIs('warga.laporan.create') ? 'ring-4 ring-[#2D6A4F]/40' : '' }} transition-transform active:scale-95">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.8">
+        <!-- Buat Laporan (Highlight Action) -->
+        <a href="{{ route('warga.laporan.create') }}"
+           class="flex flex-col items-center justify-center gap-1 py-0.5 rounded-xl group {{ request()->routeIs('warga.laporan.create') ? 'text-[#1B4332] font-black' : 'text-[#1B4332] font-bold' }}"
+           aria-label="Buat Laporan Baru">
+            <span class="clay-btn-fab w-9 h-8 rounded-xl flex items-center justify-center text-white {{ request()->routeIs('warga.laporan.create') ? 'ring-2 ring-[#2D6A4F]/50' : '' }} transition-transform active:scale-95">
+                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.8">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-            </div>
-            <span class="text-[10px] font-bold text-[#1B4332] mt-0.5">Lapor</span>
+            </span>
+            <span class="text-[10px] leading-none">Lapor</span>
+        </a>
+
+        <!-- Peta Lingkungan -->
+        <a href="{{ route('warga.peta.index') }}"
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.peta.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.peta.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.peta.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+            </span>
+            <span class="text-[10px] leading-none">Peta</span>
         </a>
 
         <!-- Pengumuman -->
-        <a href="{{ route('warga.pengumuman.index') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332] font-black' : '' }}">
-            <svg class="w-5 h-5 {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span class="text-[10px]">Warta</span>
+        <a href="{{ route('warga.pengumuman.index') }}"
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.pengumuman.index') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.pengumuman.index') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+            </span>
+            <span class="text-[10px] leading-none">Warta</span>
         </a>
 
-        <!-- Profil -->
-        <button type="button" onclick="toggleMobileDrawer()" class="flex flex-col items-center gap-0.5">
-            <div class="w-5 h-5 rounded-full bg-[#D8F3DC] text-[#1B4332] font-black text-[9px] flex items-center justify-center">
-                {{ $initials ?? 'SA' }}
-            </div>
-            <span class="text-[10px]">Profil</span>
-        </button>
+        <!-- Profil Saya -->
+        <a href="{{ route('warga.profil.index') }}"
+           class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.profil.*') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
+            <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.profil.*') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
+                <span class="w-5 h-5 rounded-full {{ request()->routeIs('warga.profil.*') ? 'bg-[#1B4332] text-white' : 'bg-[#D8F3DC] text-[#1B4332]' }} font-black text-[9px] flex items-center justify-center">
+                    {{ $initials ?? 'SA' }}
+                </span>
+            </span>
+            <span class="text-[10px] leading-none">Profil</span>
+        </a>
     </nav>
 </div>
 
 <!-- =========================================================================
-     SHARED SCRIPTS (Interactivity, Keyboard shortcuts, Notifications)
+     SHARED SCRIPTS (Interactivity, Notifications)
      ========================================================================= -->
 <script>
-    function toggleMobileDrawer() {
-        const drawer = document.getElementById('mobile-drawer');
-        const backdrop = document.getElementById('mobile-drawer-backdrop');
-        if (!drawer || !backdrop) return;
-
-        const isClosed = drawer.classList.contains('-translate-x-full');
-        if (isClosed) {
-            drawer.classList.remove('-translate-x-full');
-            backdrop.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        } else {
-            drawer.classList.add('-translate-x-full');
-            backdrop.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-    }
 
     function toggleNotificationDropdown(event) {
         if (event) {

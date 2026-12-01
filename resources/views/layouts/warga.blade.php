@@ -475,11 +475,8 @@
         <a href="{{ route('warga.dashboard') }}"
            class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
             <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ request()->routeIs('warga.dashboard') ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
-                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <svg class="w-4.5 h-4.5 {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
                 </svg>
             </span>
             <span class="text-[10px] leading-none">Beranda</span>
@@ -529,9 +526,10 @@
                 class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ $isMoreActive ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
             <span class="w-8 h-7 rounded-xl flex items-center justify-center {{ $isMoreActive ? 'bg-[#D8F3DC] shadow-xs' : '' }}">
                 <svg class="w-4.5 h-4.5 {{ $isMoreActive ? 'text-[#1B4332]' : 'text-[#52665B]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                    <circle cx="5" cy="12" r="1.5" fill="currentColor"></circle>
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-                    <circle cx="19" cy="12" r="1.5" fill="currentColor"></circle>
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
                 </svg>
             </span>
             <span class="text-[10px] leading-none">Lainnya</span>

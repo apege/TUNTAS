@@ -814,6 +814,9 @@
 
         window.toggleCustomSelect = function (field, event) {
             if (event) event.stopPropagation();
+            if (typeof window.closeAllWargaDropdowns === 'function') {
+                window.closeAllWargaDropdowns(field + '-menu');
+            }
             closeAllAutocompletes();
             closeContohJudul();
             closeAllCustomSelects(field);
@@ -992,6 +995,9 @@
 
         window.toggleContohJudul = function (event) {
             if (event) event.stopPropagation();
+            if (typeof window.closeAllWargaDropdowns === 'function') {
+                window.closeAllWargaDropdowns('contoh-judul-popover');
+            }
             closeAllCustomSelects();
             closeAllAutocompletes();
             if (!contohPopover) return;

@@ -67,7 +67,9 @@
                 </button>
 
                 <div id="peta-filter-kategori-menu"
-                     class="clay-dropdown-panel hidden absolute right-0 sm:left-0 mt-2 w-52 p-2 z-[1000] space-y-1">
+                     data-clay-dropdown
+                     data-clay-chevron="peta-filter-kategori-chevron"
+                     class="clay-dropdown-panel hidden absolute left-0 mt-2 w-52 max-w-[calc(100vw-1.5rem)] p-2 z-[1050] space-y-1">
                     <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
                        class="clay-dropdown-option px-3 py-2 flex items-center justify-between text-xs font-bold text-[#142D21] {{ $activeKategori === 'semua' ? 'is-selected' : '' }}">
                         <span>Semua Kategori</span>
@@ -102,7 +104,9 @@
                 </button>
 
                 <div id="peta-filter-status-menu"
-                     class="clay-dropdown-panel hidden absolute right-0 mt-2 w-52 p-2 z-[1000] space-y-1">
+                     data-clay-dropdown
+                     data-clay-chevron="peta-filter-status-chevron"
+                     class="clay-dropdown-panel hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-52 max-w-[calc(100vw-1.5rem)] p-2 z-[1050] space-y-1">
                     @foreach ($statusLabels as $sKey => $sLabel)
                         <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $sKey !== 'semua' ? $sKey : null, 'q' => $search !== '' ? $search : null])) }}"
                            class="clay-dropdown-option px-3 py-2 flex items-center justify-between text-xs font-semibold text-[#142D21] {{ $activeStatus === $sKey ? 'is-selected' : '' }}">
@@ -406,19 +410,23 @@
         // 1. Filter Dropdowns
         window.togglePetaFilter = function (kind, event) {
             if (event) event.stopPropagation();
-            const other = kind === 'kategori' ? 'status' : 'kategori';
-            const otherMenu = document.getElementById('peta-filter-' + other + '-menu');
-            const otherChevron = document.getElementById('peta-filter-' + other + '-chevron');
-            if (otherMenu) otherMenu.classList.add('hidden');
-            if (otherChevron) otherChevron.classList.remove('rotate-180');
+            const targetId = 'peta-filter-' + kind + '-menu';
+            if (typeof window.closeAllWargaDropdowns === 'function') {
+                window.closeAllWargaDropdowns(targetId);
+            }
 
-            const menu = document.getElementById('peta-filter-' + kind + '-menu');
+            const menu = document.getElementById(targetId);
             const chevron = document.getElementById('peta-filter-' + kind + '-chevron');
             if (!menu) return;
 
             const isHidden = menu.classList.contains('hidden');
             menu.classList.toggle('hidden');
             if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+            if (isHidden && typeof window.clampDropdownToViewport === 'function') {
+                window.clampDropdownToViewport(menu);
+            } else {
+                menu.style.transform = '';
+            }
         };
 
         document.addEventListener('click', function (e) {

@@ -152,26 +152,27 @@
                 </div>
             @endif
 
-            <!-- ================= SHARED TOP HEADER BAR (Identical across all pages) ================= -->
-            <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-5 xl:mb-6">
+            <!-- ================= SHARED TOP HEADER BAR (Responsive Mobile + Desktop) ================= -->
+            <section class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 sm:gap-4 mb-5 xl:mb-6">
                 <!-- Title & Breadcrumb & Territory Badge -->
-                <div class="flex items-center gap-3">
-                    <div class="lg:hidden clay-badge-leaf w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0" aria-hidden="true">
-                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <div class="lg:hidden clay-icon-mint w-10 h-10 rounded-[14px] flex items-center justify-center text-[#1B4332] shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
                             <path d="M2 21c0-3 1.85-5.36 5.08-6"/>
                         </svg>
                     </div>
                     <div class="min-w-0">
                         <span class="block text-[11px] sm:text-xs font-semibold text-[#667B70] tracking-wide truncate">
-                            <span class="lg:hidden font-extrabold text-[#1B4332]">TUNTAS • </span>Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}
+                            <span class="lg:hidden font-extrabold text-[#245640]">TUNTAS • RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
+                            <span class="hidden lg:inline">Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}</span>
                         </span>
-                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-0.5">
-                            <h2 class="text-xl sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight">
+                        <div class="flex items-center gap-2.5 mt-0.5">
+                            <h2 class="text-lg sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight truncate">
                                 @yield('header-title', 'Dashboard Warga')
                             </h2>
-                            <!-- RT / RW Neumorphic Pill Badge placed neatly next to title -->
-                            <div class="neu-pill-tag px-2.5 py-1 flex items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0 whitespace-nowrap">
+                            <!-- RT / RW Neumorphic Pill Badge (Desktop inline with title) -->
+                            <div class="hidden lg:flex neu-pill-tag px-2.5 py-1 items-center gap-1.5 text-[11px] font-extrabold text-[#153425] shrink-0 whitespace-nowrap">
                                 <span>RT {{ $rtNomor ?? '02' }}</span>
                                 <span class="w-1 h-1 rounded-full bg-[#8EA598]"></span>
                                 <span>RW {{ $rwNomor ?? '05' }}</span>
@@ -180,27 +181,26 @@
                     </div>
                 </div>
 
-                <!-- Right Header Actions (Search, Notification, Profile) -->
-                <div class="w-full lg:w-auto flex items-center gap-2 sm:gap-3 shrink-0">
-                    <!-- Search Form -->
-                    <form action="@yield('search-action', route('warga.dashboard'))" method="GET" class="relative flex-1 min-w-0 sm:flex-none sm:w-56 md:w-64 lg:w-48 xl:w-64 m-0">
-                        <div class="neu-search-input flex items-center px-3 py-1.5 sm:px-3.5 sm:py-2">
-                            <svg class="w-3.5 h-3.5 text-[#73877C] shrink-0 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <input type="text" 
-                                   name="q"
-                                   id="dashboard-search" 
-                                   value="{{ $search ?? '' }}"
-                                   placeholder="Cari laporan..." 
-                                   class="w-full bg-transparent border-0 p-0 text-xs text-[#122A1E] placeholder-[#798D82] focus:outline-none focus:ring-0">
-                            @if (!empty($search))
-                                <a href="@yield('search-action', route('warga.dashboard'))" class="text-xs text-[#798D82] hover:text-[#122A1E] mr-1.5" title="Hapus pencarian">✕</a>
-                            @endif
-                        </div>
-                    </form>
+                <!-- Search Form (Full-width row 2 on mobile, inline on desktop) -->
+                <form action="@yield('search-action', route('warga.dashboard'))" method="GET" class="order-3 lg:order-2 relative w-full lg:w-52 xl:w-64 shrink-0 m-0">
+                    <div class="neu-search-input flex items-center px-3.5 py-2">
+                        <svg class="w-3.5 h-3.5 text-[#73877C] shrink-0 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text"
+                               name="q"
+                               id="dashboard-search"
+                               value="{{ $search ?? '' }}"
+                               placeholder="@yield('search-placeholder', 'Cari laporan...')"
+                               class="w-full bg-transparent border-0 p-0 text-xs text-[#122A1E] placeholder-[#798D82] focus:outline-none focus:ring-0">
+                        @if (!empty($search))
+                            <a href="@yield('search-action', route('warga.dashboard'))" class="text-xs text-[#798D82] hover:text-[#122A1E] ml-1.5" title="Hapus pencarian">✕</a>
+                        @endif
+                    </div>
+                </form>
 
-                    <!-- Notification Dropdown Container -->
+                <!-- Notification & Profile Actions (Top-right on both mobile & desktop) -->
+                <div class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
                     <div class="relative" id="notification-dropdown-container">
                         <button type="button" 
                                 id="notification-toggle-btn"

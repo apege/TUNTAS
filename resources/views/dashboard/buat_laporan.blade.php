@@ -355,16 +355,16 @@
                                 <div id="picker-leaflet-map" class="w-full h-60 z-10"></div>
                                 <div class="absolute top-2.5 right-2.5 z-[490] clay-sunken-note p-0.5 inline-flex items-center gap-0.5 rounded-xl shadow-md bg-[#EAE5DB]/95 backdrop-blur-xs">
                                     <button type="button"
-                                            id="btn-picker-layer-peta"
-                                            onclick="switchPickerMapLayer('peta')"
-                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
-                                        Peta
-                                    </button>
-                                    <button type="button"
                                             id="btn-picker-layer-satelit"
                                             onclick="switchPickerMapLayer('satelit')"
-                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
                                         Satelit
+                                    </button>
+                                    <button type="button"
+                                            id="btn-picker-layer-peta"
+                                            onclick="switchPickerMapLayer('peta')"
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                                        Peta
                                     </button>
                                 </div>
                             </div>
@@ -1750,7 +1750,7 @@
         let pickerRoadLayer = null;
         let pickerSatLayer = null;
         let pickerLabelsLayer = null;
-        let pickerLayerMode = 'peta';
+        let pickerLayerMode = 'satelit';
 
         function ensurePickerMap() {
             if (pickerMap || typeof L === 'undefined') return;
@@ -1762,20 +1762,20 @@
                 zoom: 17
             });
 
-            pickerRoadLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            pickerRoadLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: 'Tiles &copy; Esri'
-            }).addTo(pickerMap);
+                attribution: '&copy; OpenStreetMap'
+            });
 
             pickerSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 attribution: 'Tiles &copy; Esri'
-            });
+            }).addTo(pickerMap);
 
             pickerLabelsLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 pane: 'overlayPane'
-            });
+            }).addTo(pickerMap);
 
             if (latInput && latInput.value && lngInput && lngInput.value) {
                 setPinCoordinates(startLat, startLng, true);

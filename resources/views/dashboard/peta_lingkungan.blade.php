@@ -286,8 +286,7 @@
                                             <span class="px-1.5 py-0.5 rounded bg-[#E8F1EC] text-[#1B4332] text-[9px] font-bold shrink-0">RT {{ $marker['rt_nomor'] }}</span>
                                         @endif
                                     </div>
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold {{ $marker['status_badge']['bg'] }} {{ $marker['status_badge']['text'] }} shrink-0">
-                                        <span class="w-1 h-1 rounded-full {{ $marker['status_badge']['dot'] }}"></span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold {{ $marker['status_badge']['bg'] }} {{ $marker['status_badge']['text'] }} shrink-0">
                                         <span>{{ $marker['status_label'] }}</span>
                                     </span>
                                 </div>
@@ -655,14 +654,8 @@
 
                 const statusEl = document.getElementById('selected-pin-status');
                 if (statusEl && marker.status_badge) {
-                    statusEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ' + marker.status_badge.bg + ' ' + marker.status_badge.text;
-                    statusEl.innerHTML = '';
-                    const dot = document.createElement('span');
-                    dot.className = 'w-1.5 h-1.5 rounded-full ' + marker.status_badge.dot;
-                    const txt = document.createElement('span');
-                    txt.textContent = marker.status_label || '';
-                    statusEl.appendChild(dot);
-                    statusEl.appendChild(txt);
+                    statusEl.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ' + marker.status_badge.bg + ' ' + marker.status_badge.text;
+                    statusEl.textContent = marker.status_label || '';
                 }
 
                 const gmapsLink = document.getElementById('selected-pin-gmaps-link');
@@ -730,14 +723,8 @@
 
             const statusEl = document.getElementById('modal-report-status');
             if (statusEl && data.status_badge) {
-                statusEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge.bg + ' ' + data.status_badge.text;
-                statusEl.innerHTML = '';
-                const dot = document.createElement('span');
-                dot.className = 'w-1.5 h-1.5 rounded-full ' + data.status_badge.dot;
-                const txt = document.createElement('span');
-                txt.textContent = data.status_label || '';
-                statusEl.appendChild(dot);
-                statusEl.appendChild(txt);
+                statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge.bg + ' ' + data.status_badge.text;
+                statusEl.textContent = data.status_label || '';
             }
 
             const photosWrap = document.getElementById('modal-photos-wrap');

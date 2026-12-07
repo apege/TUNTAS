@@ -212,8 +212,7 @@
                                             {{ $lap->kode }}
                                         </span>
 
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }} shrink-0 sm:order-3">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $lap->status_badge['dot'] }}"></span>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }} shrink-0 sm:order-3">
                                             <span>{{ $lap->status_label }}</span>
                                         </span>
                                     </div>
@@ -566,14 +565,8 @@
 
             const statusEl = document.getElementById('modal-report-status');
             if (statusEl && data.status_badge) {
-                statusEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge.bg + ' ' + data.status_badge.text;
-                statusEl.innerHTML = '';
-                const dot = document.createElement('span');
-                dot.className = 'w-1.5 h-1.5 rounded-full ' + data.status_badge.dot;
-                const txt = document.createElement('span');
-                txt.textContent = data.status_label || '';
-                statusEl.appendChild(dot);
-                statusEl.appendChild(txt);
+                statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + data.status_badge.bg + ' ' + data.status_badge.text;
+                statusEl.textContent = data.status_label || '';
             }
 
             // Photos

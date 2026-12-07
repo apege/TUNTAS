@@ -152,10 +152,7 @@
                             <!-- Top Meta Row -->
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $badge['bg'] }} {{ $badge['text'] }}">
-                                        @if ($isDarurat)
-                                            <span class="w-1.5 h-1.5 rounded-full bg-[#DC2626] animate-pulse"></span>
-                                        @endif
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $badge['bg'] }} {{ $badge['text'] }}">
                                         <span>{{ $badge['label'] }}</span>
                                     </span>
 

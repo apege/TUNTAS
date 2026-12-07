@@ -4,11 +4,6 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <style>
-        #picker-leaflet-map .leaflet-tile-pane {
-            filter: sepia(0.08) saturate(0.94) brightness(1.01);
-        }
-    </style>
 @endpush
 
 @section('warga-content')
@@ -355,11 +350,33 @@
                         </div>
 
                         <!-- Collapsible Compact Leaflet Picker -->
-                        <div id="map-picker-container" class="{{ old('latitude') && old('longitude') ? '' : 'hidden' }} rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-[#EAE5DB]">
-                            <div id="picker-leaflet-map" class="w-full h-56 z-10"></div>
-                            <div class="px-3.5 py-2 bg-[#FAF8F4] border-t border-[#E3DDD1] flex items-center justify-between text-[10px] text-[#52645B]">
+                        <div id="map-picker-container" class="{{ old('latitude') && old('longitude') ? '' : 'hidden' }} rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-[#EAE5DB] relative">
+                            <div class="relative">
+                                <div id="picker-leaflet-map" class="w-full h-60 z-10"></div>
+                                <div class="absolute top-2.5 right-2.5 z-[490] clay-sunken-note p-0.5 inline-flex items-center gap-0.5 rounded-xl shadow-md bg-[#EAE5DB]/95 backdrop-blur-xs">
+                                    <button type="button"
+                                            id="btn-picker-layer-peta"
+                                            onclick="switchPickerMapLayer('peta')"
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
+                                        Peta
+                                    </button>
+                                    <button type="button"
+                                            id="btn-picker-layer-satelit"
+                                            onclick="switchPickerMapLayer('satelit')"
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                                        Satelit
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="px-3.5 py-2 bg-[#FAF8F4] border-t border-[#E3DDD1] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#52645B]">
                                 <span>Klik pada peta atau geser pin hijau untuk menandai lokasi kejadian.</span>
-                                <span class="font-bold text-[#1B4332]">OpenStreetMap</span>
+                                <a id="picker-gmaps-link"
+                                   href="https://www.google.com/maps"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="hidden font-bold text-[#1B4332] hover:underline whitespace-nowrap">
+                                    Cek di Google Maps ↗
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -1707,6 +1724,12 @@
             }
             if (clearBtn) clearBtn.classList.remove('hidden');
 
+            const gmapsLink = document.getElementById('picker-gmaps-link');
+            if (gmapsLink) {
+                gmapsLink.href = 'https://www.google.com/maps?q=' + encodeURIComponent(fixedLat + ',' + fixedLng);
+                gmapsLink.classList.remove('hidden');
+            }
+
             if (pickerMap) {
                 if (pickerMarker) {
                     pickerMarker.setLatLng([lat, lng]);
@@ -1724,6 +1747,11 @@
             }
         }
 
+        let pickerRoadLayer = null;
+        let pickerSatLayer = null;
+        let pickerLabelsLayer = null;
+        let pickerLayerMode = 'peta';
+
         function ensurePickerMap() {
             if (pickerMap || typeof L === 'undefined') return;
             const startLat = latInput && latInput.value ? parseFloat(latInput.value) : defaultCenter.lat;
@@ -1734,10 +1762,22 @@
                 zoom: 17
             });
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap'
+            pickerRoadLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20,
+                subdomains: 'abcd',
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
             }).addTo(pickerMap);
+
+            pickerSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+
+            pickerLabelsLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20,
+                subdomains: 'abcd',
+                pane: 'overlayPane'
+            });
 
             if (latInput && latInput.value && lngInput && lngInput.value) {
                 setPinCoordinates(startLat, startLng, true);
@@ -1747,6 +1787,28 @@
                 setPinCoordinates(e.latlng.lat, e.latlng.lng, false);
             });
         }
+
+        window.switchPickerMapLayer = function (mode) {
+            if (!pickerMap || mode === pickerLayerMode) return;
+            pickerLayerMode = mode;
+
+            const btnPeta = document.getElementById('btn-picker-layer-peta');
+            const btnSatelit = document.getElementById('btn-picker-layer-satelit');
+
+            if (mode === 'satelit') {
+                if (pickerRoadLayer && pickerMap.hasLayer(pickerRoadLayer)) pickerMap.removeLayer(pickerRoadLayer);
+                if (pickerSatLayer && !pickerMap.hasLayer(pickerSatLayer)) pickerSatLayer.addTo(pickerMap);
+                if (pickerLabelsLayer && !pickerMap.hasLayer(pickerLabelsLayer)) pickerLabelsLayer.addTo(pickerMap);
+                if (btnSatelit) btnSatelit.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs';
+                if (btnPeta) btnPeta.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]';
+            } else {
+                if (pickerSatLayer && pickerMap.hasLayer(pickerSatLayer)) pickerMap.removeLayer(pickerSatLayer);
+                if (pickerLabelsLayer && pickerMap.hasLayer(pickerLabelsLayer)) pickerMap.removeLayer(pickerLabelsLayer);
+                if (pickerRoadLayer && !pickerMap.hasLayer(pickerRoadLayer)) pickerRoadLayer.addTo(pickerMap);
+                if (btnPeta) btnPeta.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs';
+                if (btnSatelit) btnSatelit.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]';
+            }
+        };
 
         window.toggleMapPicker = function (forceOpen = null) {
             if (!container) return;
@@ -1766,6 +1828,8 @@
         window.clearMapPin = function () {
             if (latInput) latInput.value = '';
             if (lngInput) lngInput.value = '';
+            const gmapsLink = document.getElementById('picker-gmaps-link');
+            if (gmapsLink) gmapsLink.classList.add('hidden');
             if (statusEl) {
                 statusEl.textContent = 'Opsional — bantu petugas temukan titik tepat';
                 statusEl.className = 'text-[11px] font-medium text-[#6A7F73]';

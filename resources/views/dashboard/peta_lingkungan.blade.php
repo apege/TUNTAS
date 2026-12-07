@@ -6,10 +6,6 @@
 @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <style>
-        /* Harmonize OpenStreetMap tiles gently with TUNTAS warm clay aesthetic */
-        #leaflet-map .leaflet-tile-pane {
-            filter: sepia(0.08) saturate(0.94) brightness(1.01);
-        }
         .tuntas-pin-wrapper {
             background: transparent;
             border: none;
@@ -193,13 +189,37 @@
                             <span id="selected-pin-waktu" class="font-medium text-[#6A7F73]"></span>
                         </div>
 
-                        <div class="pt-1.5 border-t border-[#E3DDD1] flex justify-end">
+                        <div class="pt-1.5 border-t border-[#E3DDD1] flex items-center justify-between gap-2">
+                            <a id="selected-pin-gmaps-link"
+                               href="https://www.google.com/maps"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1">
+                                <span>Google Maps</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
                             <button type="button"
                                     id="selected-pin-detail-btn"
                                     class="clay-btn-green px-3.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
                                 Detail &amp; Linimasa →
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Floating Layer Switcher (Top-Right: Peta / Satelit) -->
+                    <div class="absolute top-3 right-3 z-[490] clay-sunken-note p-1 inline-flex items-center gap-1 rounded-2xl shadow-md bg-[#EAE5DB]/95 backdrop-blur-xs">
+                        <button type="button"
+                                id="btn-layer-peta"
+                                onclick="switchMapLayer('peta')"
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
+                            Peta
+                        </button>
+                        <button type="button"
+                                id="btn-layer-satelit"
+                                onclick="switchMapLayer('satelit')"
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                            Satelit
+                        </button>
                     </div>
 
                     <!-- Custom Clay Controls (Bottom-Right: GPS, Zoom+, Zoom-, Fit Bounds) -->
@@ -459,6 +479,11 @@
                 '</span></div>';
         }
 
+        let roadBasemapLayer = null;
+        let satelliteBasemapLayer = null;
+        let satelliteLabelsLayer = null;
+        let currentMapMode = 'peta';
+
         if (mapEl && typeof L !== 'undefined') {
             map = L.map('leaflet-map', {
                 center: [mapCenter.lat, mapCenter.lng],
@@ -466,10 +491,22 @@
                 zoomControl: false
             });
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+            roadBasemapLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20,
+                subdomains: 'abcd',
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
             }).addTo(map);
+
+            satelliteBasemapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+
+            satelliteLabelsLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20,
+                subdomains: 'abcd',
+                pane: 'overlayPane'
+            });
 
             boundsGroup = L.featureGroup().addTo(map);
 
@@ -504,6 +541,28 @@
                 window.clearSelectedMarker();
             });
         }
+
+        window.switchMapLayer = function (mode) {
+            if (!map || mode === currentMapMode) return;
+            currentMapMode = mode;
+
+            const btnPeta = document.getElementById('btn-layer-peta');
+            const btnSatelit = document.getElementById('btn-layer-satelit');
+
+            if (mode === 'satelit') {
+                if (roadBasemapLayer && map.hasLayer(roadBasemapLayer)) map.removeLayer(roadBasemapLayer);
+                if (satelliteBasemapLayer && !map.hasLayer(satelliteBasemapLayer)) satelliteBasemapLayer.addTo(map);
+                if (satelliteLabelsLayer && !map.hasLayer(satelliteLabelsLayer)) satelliteLabelsLayer.addTo(map);
+                if (btnSatelit) btnSatelit.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs';
+                if (btnPeta) btnPeta.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]';
+            } else {
+                if (satelliteBasemapLayer && map.hasLayer(satelliteBasemapLayer)) map.removeLayer(satelliteBasemapLayer);
+                if (satelliteLabelsLayer && map.hasLayer(satelliteLabelsLayer)) map.removeLayer(satelliteLabelsLayer);
+                if (roadBasemapLayer && !map.hasLayer(roadBasemapLayer)) roadBasemapLayer.addTo(map);
+                if (btnPeta) btnPeta.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs';
+                if (btnSatelit) btnSatelit.className = 'px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]';
+            }
+        };
 
         window.zoomLeaflet = function (delta) {
             if (!map) return;
@@ -606,6 +665,11 @@
                     txt.textContent = marker.status_label || '';
                     statusEl.appendChild(dot);
                     statusEl.appendChild(txt);
+                }
+
+                const gmapsLink = document.getElementById('selected-pin-gmaps-link');
+                if (gmapsLink) {
+                    gmapsLink.href = 'https://www.google.com/maps?q=' + encodeURIComponent(marker.lat + ',' + marker.lng);
                 }
 
                 const detailBtn = document.getElementById('selected-pin-detail-btn');

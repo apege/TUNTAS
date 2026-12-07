@@ -321,15 +321,15 @@
         </div>
 
         <!-- Bottom Interactive Category Legend -->
-        <div class="pt-3 border-t border-[#E3DDD1] flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="pt-3 border-t border-[#E3DDD1] flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+            <div class="w-full sm:w-auto flex sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
                 @foreach ($kategoris as $kat)
                     @php
                         $katCount = $kategoriCounts->get($kat->id, 0);
                         $isLegendActive = $activeKategori === $kat->id;
                     @endphp
                     <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'kategori' => $isLegendActive ? null : $kat->id, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
-                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ $isLegendActive ? 'bg-[#1B4332] text-white shadow-xs' : 'bg-[#F5F2EA] text-[#30483C] hover:bg-[#EAE4D8]' }}">
+                       class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ $isLegendActive ? 'bg-[#1B4332] text-white shadow-xs' : 'bg-[#F5F2EA] text-[#30483C] hover:bg-[#EAE4D8]' }}">
                         <span class="w-2 h-2 rounded-full" style="background-color: {{ $kat->warna_peta ?? '#2D6A4F' }}"></span>
                         <span>{{ $kat->short_name }}</span>
                         <span class="opacity-70">({{ $katCount }})</span>

@@ -38,26 +38,35 @@
             Pantau sebaran laporan warga di peta geografis nyata untuk penanganan yang cepat dan tepat sasaran.
         </p>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full xl:w-auto shrink-0">
             <!-- Scope Switcher: RT Saya vs RW Induk -->
-            <div class="clay-sunken-note p-1 inline-flex items-center gap-1 rounded-2xl">
+            <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center sm:order-1">
                 <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rt', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
-                   class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all {{ $scope === 'rt' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
+                   class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ $scope === 'rt' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
                     RT {{ $rtNomor ?? '02' }}
                 </a>
                 <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rw', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
-                   class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all {{ $scope === 'rw' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
-                    Satu RW {{ $rwNomor ?? '05' }}
+                   class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ $scope === 'rw' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
+                    <span class="hidden sm:inline">Satu </span>RW {{ $rwNomor ?? '05' }}
                 </a>
             </div>
 
+            <!-- CTA Laporkan (Row 1 right on mobile, far right on sm+) -->
+            <a href="{{ route('warga.laporan.create') }}"
+               class="clay-btn-green w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-white font-bold text-xs sm:order-4">
+                <span>Laporkan</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+            </a>
+
             <!-- Custom Clay Category Dropdown -->
-            <div class="relative" id="peta-filter-kategori-wrap">
+            <div class="relative sm:order-2" id="peta-filter-kategori-wrap">
                 <button type="button"
                         onclick="togglePetaFilter('kategori', event)"
-                        class="clay-select-trigger px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
-                    <span>{{ $activeKategoriLabel }}</span>
-                    <svg id="peta-filter-kategori-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="clay-select-trigger w-full sm:w-auto px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-[#142D21]">
+                    <span class="truncate">{{ $activeKategoriLabel }}</span>
+                    <svg id="peta-filter-kategori-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
@@ -89,12 +98,12 @@
             </div>
 
             <!-- Custom Clay Status Dropdown -->
-            <div class="relative" id="peta-filter-status-wrap">
+            <div class="relative sm:order-3" id="peta-filter-status-wrap">
                 <button type="button"
                         onclick="togglePetaFilter('status', event)"
-                        class="clay-select-trigger px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
-                    <span>{{ $activeStatusLabel }}</span>
-                    <svg id="peta-filter-status-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="clay-select-trigger w-full sm:w-auto px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-[#142D21]">
+                    <span class="truncate">{{ $activeStatusLabel }}</span>
+                    <svg id="peta-filter-status-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
@@ -114,15 +123,6 @@
                     @endforeach
                 </div>
             </div>
-
-            <!-- CTA Laporkan -->
-            <a href="{{ route('warga.laporan.create') }}"
-               class="clay-btn-green inline-flex items-center gap-1.5 px-4 py-2 text-white font-bold text-xs">
-                <span>Laporkan</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-            </a>
         </div>
     </section>
 

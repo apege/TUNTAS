@@ -206,19 +206,19 @@
                         </div>
                     </div>
 
-                    <!-- Floating Layer Switcher (Top-Right: Peta / Satelit) -->
+                    <!-- Floating Layer Switcher (Top-Right: Satelit / Peta) -->
                     <div class="absolute top-3 right-3 z-[490] clay-sunken-note p-1 inline-flex items-center gap-1 rounded-2xl shadow-md bg-[#EAE5DB]/95 backdrop-blur-xs">
-                        <button type="button"
-                                id="btn-layer-peta"
-                                onclick="switchMapLayer('peta')"
-                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
-                            Peta
-                        </button>
                         <button type="button"
                                 id="btn-layer-satelit"
                                 onclick="switchMapLayer('satelit')"
-                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer clay-nav-active shadow-xs">
                             Satelit
+                        </button>
+                        <button type="button"
+                                id="btn-layer-peta"
+                                onclick="switchMapLayer('peta')"
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E]">
+                            Peta
                         </button>
                     </div>
 
@@ -482,7 +482,7 @@
         let roadBasemapLayer = null;
         let satelliteBasemapLayer = null;
         let satelliteLabelsLayer = null;
-        let currentMapMode = 'peta';
+        let currentMapMode = 'satelit';
 
         if (mapEl && typeof L !== 'undefined') {
             map = L.map('leaflet-map', {
@@ -491,20 +491,20 @@
                 zoomControl: false
             });
 
-            roadBasemapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            roadBasemapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: 'Tiles &copy; Esri'
-            }).addTo(map);
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+            });
 
             satelliteBasemapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 attribution: 'Tiles &copy; Esri'
-            });
+            }).addTo(map);
 
             satelliteLabelsLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
                 pane: 'overlayPane'
-            });
+            }).addTo(map);
 
             boundsGroup = L.featureGroup().addTo(map);
 

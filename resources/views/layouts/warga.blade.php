@@ -357,14 +357,14 @@
          ========================================================================= -->
     <div id="mobile-more-backdrop"
          onclick="toggleMobileMoreSheet(false)"
-         class="lg:hidden fixed inset-0 z-50 bg-[#122A1E]/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
+         class="lg:hidden fixed inset-0 z-[1150] bg-[#122A1E]/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
          aria-hidden="true">
     </div>
 
     <section id="mobile-more-sheet"
              aria-label="Menu Lainnya"
              aria-hidden="true"
-             class="lg:hidden fixed inset-x-0 bottom-0 z-50 hidden translate-y-full transition-transform duration-250 ease-out px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+             class="lg:hidden fixed inset-x-0 bottom-0 z-[1160] hidden translate-y-full transition-transform duration-250 ease-out px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div class="clay-card-content rounded-[28px] p-4 sm:p-5 space-y-4 shadow-2xl border border-white/95">
             <!-- Handle & Header -->
             <div class="flex flex-col items-center">
@@ -464,7 +464,7 @@
         $isMoreActive = request()->routeIs('warga.peta.*') || request()->routeIs('warga.profil.*');
     @endphp
     <nav aria-label="Navigasi Utama Mobile"
-         class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-[#52665B]">
+         class="lg:hidden fixed bottom-0 inset-x-0 z-[1080] neu-bottom-bar px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-[#52665B]">
         <!-- 1. Beranda -->
         <a href="{{ route('warga.dashboard') }}"
            class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('warga.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">

@@ -41,13 +41,26 @@
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full xl:w-auto shrink-0">
             <!-- Scope Switcher: RT Saya vs RW Induk -->
             <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center sm:order-1">
-                <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rt', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
+                <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rt', 'mode' => ($mode ?? 'lokasi') !== 'lokasi' ? $mode : null, 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ $scope === 'rt' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
                     RT {{ $rtNomor ?? '02' }}
                 </a>
-                <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rw', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
+                <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rw', 'mode' => ($mode ?? 'lokasi') !== 'lokasi' ? $mode : null, 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ $scope === 'rw' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
                     <span class="hidden sm:inline">Satu </span>RW {{ $rwNomor ?? '05' }}
+                </a>
+            </div>
+
+            <!-- Mode Switcher: Lokasi Laporan vs Titik Rawan (60 Hari) -->
+            <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center sm:order-1 col-span-2">
+                <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'mode' => 'lokasi', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
+                   class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ ($mode ?? 'lokasi') === 'lokasi' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
+                    Lokasi
+                </a>
+                <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'mode' => 'titik_rawan', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
+                   class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap inline-flex items-center justify-center gap-1 {{ ($mode ?? 'lokasi') === 'titik_rawan' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
+                    <span>Titik Rawan</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold {{ ($mode ?? 'lokasi') === 'titik_rawan' ? 'bg-white/20 text-white' : 'bg-[#EFECE5] text-[#60776C]' }}">60h</span>
                 </a>
             </div>
 
@@ -159,7 +172,7 @@
             
             <!-- Left Column: Real OpenStreetMap Leaflet Viewport (7/12 or 8/12 Cols) -->
             <div class="lg:col-span-7 xl:col-span-8 flex flex-col">
-                <div class="relative w-full h-[430px] sm:h-[490px] xl:h-[530px] rounded-3xl border-2 border-white/90 shadow-inner overflow-hidden bg-[#EAE5DB]">
+                <div class="relative isolate w-full h-[430px] sm:h-[490px] xl:h-[530px] rounded-3xl border-2 border-white/90 shadow-inner overflow-hidden bg-[#EAE5DB]">
                     
                     <!-- Leaflet Map Mount -->
                     <div id="leaflet-map" class="w-full h-full z-10"></div>
@@ -417,6 +430,7 @@
         const markersList = @json($mapMarkers ?? []);
         const reportDetails = @json($reportDetailMap ?? []);
         const mapCenter = @json($mapCenter ?? ['lat' => -6.95839, 'lng' => 107.61025]);
+        const isTitikRawanMode = @json(($mode ?? 'lokasi') === 'titik_rawan');
 
         const markerMap = {};
         const leafletMarkers = {};
@@ -526,6 +540,16 @@
 
                 lMarker.addTo(boundsGroup);
                 leafletMarkers[marker.id] = lMarker;
+
+                if (isTitikRawanMode) {
+                    L.circle([marker.lat, marker.lng], {
+                        color: '#D97706',
+                        fillColor: '#F59E0B',
+                        fillOpacity: 0.2,
+                        weight: 1.5,
+                        radius: 45
+                    }).addTo(boundsGroup);
+                }
             });
 
             if (markersList.length > 1) {

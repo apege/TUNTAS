@@ -350,7 +350,7 @@
                         </div>
 
                         <!-- Collapsible Compact Leaflet Picker -->
-                        <div id="map-picker-container" class="{{ old('latitude') && old('longitude') ? '' : 'hidden' }} rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-[#EAE5DB] relative">
+                        <div id="map-picker-container" class="{{ old('latitude') && old('longitude') ? '' : 'hidden' }} rounded-2xl overflow-hidden border-2 border-white shadow-sm bg-[#EAE5DB] relative isolate">
                             <div class="relative">
                                 <div id="picker-leaflet-map" class="w-full h-60 z-10"></div>
                                 <div class="absolute top-2.5 right-2.5 z-[490] clay-sunken-note p-0.5 inline-flex items-center gap-0.5 rounded-xl shadow-md bg-[#EAE5DB]/95 backdrop-blur-xs">

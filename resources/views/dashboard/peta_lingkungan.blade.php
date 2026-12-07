@@ -33,12 +33,12 @@
 <div class="space-y-5">
 
     <!-- ================= TOP BAR: SUBTITLE + SCOPE & FILTERS + CTA ================= -->
-    <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+    <section class="flex flex-col gap-3.5">
         <p class="text-xs sm:text-sm text-[#4E6457] leading-relaxed">
             Pantau sebaran laporan warga di peta geografis nyata untuk penanganan yang cepat dan tepat sasaran.
         </p>
 
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full xl:w-auto shrink-0">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full">
             <!-- Scope Switcher: RT Saya vs RW Induk -->
             <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center sm:order-1">
                 <a href="{{ route('warga.peta.index', array_filter(['scope' => 'rt', 'mode' => ($mode ?? 'lokasi') !== 'lokasi' ? $mode : null, 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
@@ -51,8 +51,17 @@
                 </a>
             </div>
 
+            <!-- CTA Laporkan (Row 1 right on mobile, far right on sm+) -->
+            <a href="{{ route('warga.laporan.create') }}"
+               class="clay-btn-green w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-white font-bold text-xs sm:order-5 sm:ml-auto">
+                <span>Laporkan</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+            </a>
+
             <!-- Mode Switcher: Lokasi Laporan vs Titik Rawan (60 Hari) -->
-            <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center sm:order-1 col-span-2">
+            <div class="clay-sunken-note p-1 grid grid-cols-2 sm:inline-flex items-center gap-1 rounded-2xl text-center col-span-2 sm:order-2">
                 <a href="{{ route('warga.peta.index', array_filter(['scope' => $scope !== 'rt' ? $scope : null, 'mode' => 'lokasi', 'kategori' => $activeKategori !== 'semua' ? $activeKategori : null, 'status' => $activeStatus !== 'semua' ? $activeStatus : null, 'q' => $search !== '' ? $search : null])) }}"
                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap {{ ($mode ?? 'lokasi') === 'lokasi' ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]' }}">
                     Lokasi
@@ -64,17 +73,8 @@
                 </a>
             </div>
 
-            <!-- CTA Laporkan (Row 1 right on mobile, far right on sm+) -->
-            <a href="{{ route('warga.laporan.create') }}"
-               class="clay-btn-green w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-white font-bold text-xs sm:order-4">
-                <span>Laporkan</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-            </a>
-
             <!-- Custom Clay Category Dropdown -->
-            <div class="relative sm:order-2" id="peta-filter-kategori-wrap">
+            <div class="relative sm:order-3" id="peta-filter-kategori-wrap">
                 <button type="button"
                         onclick="togglePetaFilter('kategori', event)"
                         class="clay-select-trigger w-full sm:w-auto px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-[#142D21]">
@@ -111,7 +111,7 @@
             </div>
 
             <!-- Custom Clay Status Dropdown -->
-            <div class="relative sm:order-3" id="peta-filter-status-wrap">
+            <div class="relative sm:order-4" id="peta-filter-status-wrap">
                 <button type="button"
                         onclick="togglePetaFilter('status', event)"
                         class="clay-select-trigger w-full sm:w-auto px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2 text-xs font-bold text-[#142D21]">

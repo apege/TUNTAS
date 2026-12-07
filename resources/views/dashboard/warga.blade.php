@@ -181,8 +181,7 @@
                                 <span class="text-[11px] font-black text-[#1E3A2B] font-mono tracking-tight bg-[#EFECE5] px-2 py-0.5 rounded-md border border-white/70 shrink-0">
                                     {{ $lap->kode }}
                                 </span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }} shrink-0">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $lap->status_badge['dot'] }}"></span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }} shrink-0">
                                     <span>{{ $lap->status_label }}</span>
                                 </span>
                             </div>

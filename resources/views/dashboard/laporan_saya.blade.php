@@ -206,19 +206,21 @@
                             <!-- Left/Main Info -->
                             <div class="flex-1 min-w-0 space-y-2.5">
                                 <!-- Top Meta Row -->
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-[11px] font-black text-[#1E3A2B] font-mono tracking-tight bg-[#EFECE5] px-2.5 py-0.5 rounded-lg border border-white/70">
-                                        {{ $lap->kode }}
-                                    </span>
+                                <div class="space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                                    <div class="flex items-center justify-between gap-2 sm:contents">
+                                        <span class="text-[11px] font-black text-[#1E3A2B] font-mono tracking-tight bg-[#EFECE5] px-2.5 py-0.5 rounded-lg border border-white/70 shrink-0 sm:order-1">
+                                            {{ $lap->kode }}
+                                        </span>
 
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/80 text-[#30483C] border border-[#E3DDD1]">
-                                        <span class="w-2 h-2 rounded-full" style="background-color: {{ $lap->kategori?->warna_peta ?? '#2D6A4F' }}"></span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }} shrink-0 sm:order-3">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $lap->status_badge['dot'] }}"></span>
+                                            <span>{{ $lap->status_label }}</span>
+                                        </span>
+                                    </div>
+
+                                    <span class="inline-flex items-center gap-1.5 sm:px-2.5 sm:py-0.5 sm:rounded-full text-[11px] font-bold text-[#4E6457] sm:text-[#30483C] sm:bg-white/80 sm:border sm:border-[#E3DDD1] sm:order-2">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $lap->kategori?->warna_peta ?? '#2D6A4F' }}"></span>
                                         <span>{{ $lap->kategori?->nama ?? 'Umum' }}</span>
-                                    </span>
-
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $lap->status_badge['dot'] }}"></span>
-                                        <span>{{ $lap->status_label }}</span>
                                     </span>
                                 </div>
 

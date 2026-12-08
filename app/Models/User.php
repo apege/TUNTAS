@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -29,6 +30,7 @@ class User extends Authenticatable
         'peran',
         'telepon',
         'alamat',
+        'foto_profil',
         'notifikasi_aktif',
         'aktif',
     ];
@@ -96,5 +98,21 @@ class User extends Authenticatable
     public function notifikasis(): HasMany
     {
         return $this->hasMany(Notifikasi::class, 'penerima_id');
+    }
+
+    /**
+     * URL publik foto profil pengguna jika tersedia di storage.
+     */
+    public function getFotoProfilUrlAttribute(): ?string
+    {
+        if (empty($this->foto_profil)) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($this->foto_profil)) {
+            return null;
+        }
+
+        return asset('storage/'.$this->foto_profil);
     }
 }

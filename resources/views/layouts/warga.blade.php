@@ -294,8 +294,12 @@
                                 class="clay-pill pl-1 pr-2.5 sm:pr-3 py-1 flex items-center gap-2 text-left group shrink-0 transition-transform active:scale-95"
                                 aria-label="Menu Pengguna"
                                 aria-expanded="false">
-                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#D8F3DC] text-[#1B4332] font-black text-xs flex items-center justify-center shadow-inner border border-white/80">
-                                {{ $initials ?? 'SA' }}
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden bg-[#D8F3DC] text-[#1B4332] font-black text-xs flex items-center justify-center shadow-inner border border-white/80 shrink-0">
+                                @if (!empty($user?->foto_profil_url))
+                                    <img src="{{ $user->foto_profil_url }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
+                                @else
+                                    {{ $initials ?? 'SA' }}
+                                @endif
                             </div>
                             <div class="hidden sm:block leading-tight max-w-[100px] xl:max-w-[130px]">
                                 <span class="block text-xs font-bold text-[#142D21] group-hover:text-[#245640] transition-colors truncate">
@@ -386,8 +390,12 @@
             <!-- Compact Wilayah & Akun Card -->
             <div class="clay-territory-card p-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-[#D8F3DC] text-[#1B4332] font-black text-xs flex items-center justify-center border border-white shrink-0">
-                        {{ $initials ?? 'SA' }}
+                    <div class="w-9 h-9 rounded-full overflow-hidden bg-[#D8F3DC] text-[#1B4332] font-black text-xs flex items-center justify-center border border-white shrink-0">
+                        @if (!empty($user?->foto_profil_url))
+                            <img src="{{ $user->foto_profil_url }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
+                        @else
+                            {{ $initials ?? 'SA' }}
+                        @endif
                     </div>
                     <div class="min-w-0">
                         <span class="block text-xs font-black text-[#142D21] truncate">{{ $user->nama ?? 'Siti Aminah' }}</span>

@@ -29,7 +29,7 @@
     </section>
 
     <!-- ================= PROFILE & NOTIFICATION FORM GRID ================= -->
-    <form id="profil-form" action="{{ route('warga.profil.update') }}" method="POST">
+    <form id="profil-form" action="{{ route('warga.profil.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -47,23 +47,66 @@
                     </h3>
                 </div>
 
-                <!-- Live Profile Preview Strip -->
+                <!-- Live Profile Preview & Avatar Upload Strip -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-[#E3DDD1]/80">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div id="preview-initials" class="clay-icon-mint w-14 h-14 flex items-center justify-center text-base font-black text-[#1B4332] shrink-0">
-                            {{ $initials }}
+                    <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                        <div class="clay-icon-mint w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center text-[#1B4332] shrink-0 border border-white/80">
+                            <img
+                                id="preview-foto-img"
+                                src="{{ $user->foto_profil_url ?? '' }}"
+                                alt="{{ $user->nama }}"
+                                class="w-full h-full object-cover {{ $user->foto_profil_url ? '' : 'hidden' }}"
+                            >
+                            <span id="preview-initials" class="text-base font-black text-[#1B4332] {{ $user->foto_profil_url ? 'hidden' : '' }}">
+                                {{ $initials }}
+                            </span>
                         </div>
-                        <div class="min-w-0">
-                            <h4 id="preview-nama" class="text-base font-black text-[#122A1E] truncate">
-                                {{ old('nama', $user->nama) }}
-                            </h4>
-                            <p class="text-xs text-[#52645B] mt-0.5 truncate">
-                                Warga RT {{ $rtNomor }} / RW {{ $rwNomor }} • Kelurahan {{ $kelurahan }}
-                            </p>
+                        <div class="min-w-0 space-y-1.5">
+                            <div>
+                                <h4 id="preview-nama" class="text-base font-black text-[#122A1E] truncate">
+                                    {{ old('nama', $user->nama) }}
+                                </h4>
+                                <p class="text-xs text-[#52645B] truncate">
+                                    Warga RT {{ $rtNomor }} / RW {{ $rwNomor }} • Kelurahan {{ $kelurahan }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input
+                                    type="file"
+                                    id="input-foto-profil"
+                                    name="foto_profil"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    class="sr-only"
+                                >
+                                <input type="hidden" name="hapus_foto_profil" id="input-hapus-foto" value="0">
+
+                                <label for="input-foto-profil"
+                                       class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span id="label-pilih-foto">{{ $user->foto_profil_url ? 'Ganti Foto' : 'Upload Foto' }}</span>
+                                </label>
+
+                                <button type="button"
+                                        id="btn-hapus-foto"
+                                        class="{{ $user->foto_profil_url ? '' : 'hidden' }} px-2.5 py-1 rounded-full text-[11px] font-bold text-[#9E2A2B] hover:bg-red-50 transition-colors cursor-pointer">
+                                    Hapus
+                                </button>
+
+                                <span class="text-[10px] text-[#63796E]">JPG/PNG/WebP • maks. 2 MB</span>
+                            </div>
+
+                            @error('foto_profil')
+                                <p class="text-[11px] font-bold text-[#B91C1C]">{{ $message }}</p>
+                            @enderror
+                            <p id="foto-error-client" class="hidden text-[11px] font-bold text-[#B91C1C]"></p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
                         <span class="neu-pill-tag px-3 py-1 text-[11px] font-extrabold text-[#153425]">
                             {{ $totalLaporanSaya }} Laporan
                         </span>
@@ -458,17 +501,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const notifBadge = document.getElementById('notifikasi-status-badge');
     const previewNama = document.getElementById('preview-nama');
     const previewInitials = document.getElementById('preview-initials');
+    const previewFotoImg = document.getElementById('preview-foto-img');
+    const fotoInput = document.getElementById('input-foto-profil');
+    const hapusFotoInput = document.getElementById('input-hapus-foto');
+    const hapusFotoBtn = document.getElementById('btn-hapus-foto');
+    const pilihFotoLabel = document.getElementById('label-pilih-foto');
+    const fotoClientError = document.getElementById('foto-error-client');
     const dirtyStatus = document.getElementById('profil-dirty-status');
     const resetBtn = document.getElementById('btn-reset-profil');
 
     if (form && namaInput && emailInput && teleponInput && alamatInput && notifToggle) {
+        const initialFotoUrl = previewFotoImg ? previewFotoImg.getAttribute('src') : '';
         const initialSnapshot = {
             nama: namaInput.value,
             email: emailInput.value,
             telepon: teleponInput.value,
             alamat: alamatInput.value,
             notif: notifToggle.checked,
+            hasFoto: Boolean(initialFotoUrl),
         };
+        let tempObjectUrl = null;
 
         const computeInitials = (fullName) => {
             const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
@@ -479,6 +531,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return parts[0].slice(0, 2).toUpperCase();
             }
             return 'WG';
+        };
+
+        const setAvatarPreview = (srcUrl) => {
+            if (!previewFotoImg || !previewInitials) return;
+            if (srcUrl) {
+                previewFotoImg.src = srcUrl;
+                previewFotoImg.classList.remove('hidden');
+                previewInitials.classList.add('hidden');
+                if (hapusFotoBtn) hapusFotoBtn.classList.remove('hidden');
+                if (pilihFotoLabel) pilihFotoLabel.textContent = 'Ganti Foto';
+            } else {
+                previewFotoImg.removeAttribute('src');
+                previewFotoImg.classList.add('hidden');
+                previewInitials.classList.remove('hidden');
+                if (hapusFotoBtn) hapusFotoBtn.classList.add('hidden');
+                if (pilihFotoLabel) pilihFotoLabel.textContent = 'Upload Foto';
+            }
         };
 
         const refreshUiState = () => {
@@ -498,12 +567,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
             }
 
+            const hasNewPhoto = Boolean(fotoInput && fotoInput.files && fotoInput.files.length > 0);
+            const willDeletePhoto = Boolean(hapusFotoInput && hapusFotoInput.value === '1' && initialSnapshot.hasFoto);
             const isDirty =
                 namaInput.value !== initialSnapshot.nama ||
                 emailInput.value !== initialSnapshot.email ||
                 teleponInput.value !== initialSnapshot.telepon ||
                 alamatInput.value !== initialSnapshot.alamat ||
-                notifToggle.checked !== initialSnapshot.notif;
+                notifToggle.checked !== initialSnapshot.notif ||
+                hasNewPhoto ||
+                willDeletePhoto;
 
             if (dirtyStatus) {
                 dirtyStatus.textContent = isDirty
@@ -514,6 +587,57 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'text-xs font-semibold text-[#52645B]';
             }
         };
+
+        if (fotoInput) {
+            fotoInput.addEventListener('change', () => {
+                if (fotoClientError) {
+                    fotoClientError.textContent = '';
+                    fotoClientError.classList.add('hidden');
+                }
+                const file = fotoInput.files && fotoInput.files[0];
+                if (!file) {
+                    refreshUiState();
+                    return;
+                }
+
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    fotoInput.value = '';
+                    if (fotoClientError) {
+                        fotoClientError.textContent = 'Format foto harus JPG, PNG, atau WebP.';
+                        fotoClientError.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    fotoInput.value = '';
+                    if (fotoClientError) {
+                        fotoClientError.textContent = 'Ukuran foto maksimal 2 MB.';
+                        fotoClientError.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (tempObjectUrl) URL.revokeObjectURL(tempObjectUrl);
+                tempObjectUrl = URL.createObjectURL(file);
+                if (hapusFotoInput) hapusFotoInput.value = '0';
+                setAvatarPreview(tempObjectUrl);
+                refreshUiState();
+            });
+        }
+
+        if (hapusFotoBtn) {
+            hapusFotoBtn.addEventListener('click', () => {
+                if (fotoInput) fotoInput.value = '';
+                if (tempObjectUrl) {
+                    URL.revokeObjectURL(tempObjectUrl);
+                    tempObjectUrl = null;
+                }
+                if (hapusFotoInput) hapusFotoInput.value = '1';
+                setAvatarPreview('');
+                refreshUiState();
+            });
+        }
 
         [namaInput, emailInput, teleponInput, alamatInput].forEach((field) => {
             field.addEventListener('input', refreshUiState);
@@ -527,6 +651,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 teleponInput.value = initialSnapshot.telepon;
                 alamatInput.value = initialSnapshot.alamat;
                 notifToggle.checked = initialSnapshot.notif;
+                if (fotoInput) fotoInput.value = '';
+                if (hapusFotoInput) hapusFotoInput.value = '0';
+                if (fotoClientError) {
+                    fotoClientError.textContent = '';
+                    fotoClientError.classList.add('hidden');
+                }
+                setAvatarPreview(initialFotoUrl);
                 refreshUiState();
             });
         }

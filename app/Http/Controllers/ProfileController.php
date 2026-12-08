@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -55,6 +56,8 @@ class ProfileController extends Controller
             'telepon' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]*$/'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'notifikasi_aktif' => ['nullable', 'boolean'],
+            'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto_profil' => ['nullable', 'boolean'],
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'nama.min' => 'Nama lengkap minimal terdiri dari 2 karakter.',
@@ -64,13 +67,31 @@ class ProfileController extends Controller
             'telepon.max' => 'Nomor telepon maksimal 20 karakter.',
             'telepon.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, -, atau tanda kurung.',
             'alamat.max' => 'Alamat maksimal 500 karakter.',
+            'foto_profil.image' => 'Foto profil harus berupa file gambar.',
+            'foto_profil.mimes' => 'Foto profil harus berformat JPG, PNG, atau WebP.',
+            'foto_profil.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
+
+        $fotoProfilPath = $user->foto_profil;
+
+        if ($request->hasFile('foto_profil')) {
+            if (! empty($fotoProfilPath) && Storage::disk('public')->exists($fotoProfilPath)) {
+                Storage::disk('public')->delete($fotoProfilPath);
+            }
+            $fotoProfilPath = $request->file('foto_profil')->store('profil-warga', 'public');
+        } elseif ($request->boolean('hapus_foto_profil')) {
+            if (! empty($fotoProfilPath) && Storage::disk('public')->exists($fotoProfilPath)) {
+                Storage::disk('public')->delete($fotoProfilPath);
+            }
+            $fotoProfilPath = null;
+        }
 
         $user->update([
             'nama' => trim($validated['nama']),
             'email' => strtolower(trim($validated['email'])),
             'telepon' => isset($validated['telepon']) && trim($validated['telepon']) !== '' ? trim($validated['telepon']) : null,
             'alamat' => isset($validated['alamat']) && trim($validated['alamat']) !== '' ? trim($validated['alamat']) : null,
+            'foto_profil' => $fotoProfilPath,
             'notifikasi_aktif' => $request->boolean('notifikasi_aktif'),
         ]);
 

@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Wilayah;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -152,5 +154,41 @@ class WargaProfilTest extends TestCase
 
         $this->warga->refresh();
         $this->assertTrue(Hash::check('password123', $this->warga->password));
+    }
+
+    public function test_warga_can_upload_and_remove_profile_photo(): void
+    {
+        Storage::fake('public');
+
+        $photo = UploadedFile::fake()->image('avatar.jpg', 300, 300);
+
+        $uploadResponse = $this->actingAs($this->warga)->put(route('warga.profil.update'), [
+            'nama' => $this->warga->nama,
+            'email' => $this->warga->email,
+            'foto_profil' => $photo,
+            'notifikasi_aktif' => '1',
+        ]);
+
+        $uploadResponse->assertRedirect(route('warga.profil.index'));
+        $uploadResponse->assertSessionHas('success');
+
+        $this->warga->refresh();
+        $this->assertNotNull($this->warga->foto_profil);
+        Storage::disk('public')->assertExists($this->warga->foto_profil);
+        $this->assertNotNull($this->warga->foto_profil_url);
+
+        $savedPath = $this->warga->foto_profil;
+
+        $removeResponse = $this->actingAs($this->warga)->put(route('warga.profil.update'), [
+            'nama' => $this->warga->nama,
+            'email' => $this->warga->email,
+            'hapus_foto_profil' => '1',
+            'notifikasi_aktif' => '1',
+        ]);
+
+        $removeResponse->assertRedirect(route('warga.profil.index'));
+        $this->warga->refresh();
+        $this->assertNull($this->warga->foto_profil);
+        Storage::disk('public')->assertMissing($savedPath);
     }
 }

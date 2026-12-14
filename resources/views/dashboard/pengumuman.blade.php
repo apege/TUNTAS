@@ -52,7 +52,7 @@
 
     <!-- ================= SINGLE-ROW CLAY CATEGORY TABS RAIL ================= -->
     <section aria-label="Filter kategori pengumuman">
-        <div class="clay-sunken-note p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div class="clay-sunken-note p-1.5 inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar">
             @foreach ($filterJenisTabs as $jenisKey => $tabMeta)
                 @php
                     $isActiveTab = $activeJenis === $jenisKey;

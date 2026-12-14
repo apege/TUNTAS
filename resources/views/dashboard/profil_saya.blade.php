@@ -47,62 +47,61 @@
                     </h3>
                 </div>
 
-                <!-- Live Profile Preview & Avatar Upload Strip -->
+                <!-- Live Profile Preview & Avatar Edit Strip -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-[#E3DDD1]/80">
-                    <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div class="clay-icon-mint w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center text-[#1B4332] shrink-0 border border-white/80">
-                            <img
-                                id="preview-foto-img"
-                                src="{{ $user->foto_profil_url ?? '' }}"
-                                alt="{{ $user->nama }}"
-                                class="w-full h-full object-cover {{ $user->foto_profil_url ? '' : 'hidden' }}"
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="relative shrink-0">
+                            <button
+                                type="button"
+                                id="btn-avatar-preview-trigger"
+                                class="clay-icon-mint w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl overflow-hidden flex items-center justify-center text-[#1B4332] border border-white/85 cursor-pointer hover:scale-[1.03] transition-transform"
+                                aria-label="Ubah foto profil"
+                                title="Ubah foto profil"
                             >
-                            <span id="preview-initials" class="text-base font-black text-[#1B4332] {{ $user->foto_profil_url ? 'hidden' : '' }}">
-                                {{ $initials }}
-                            </span>
-                        </div>
-                        <div class="min-w-0 space-y-1.5">
-                            <div>
-                                <h4 id="preview-nama" class="text-base font-black text-[#122A1E] truncate">
-                                    {{ old('nama', $user->nama) }}
-                                </h4>
-                                <p class="text-xs text-[#52645B] truncate">
-                                    Warga RT {{ $rtNomor }} / RW {{ $rwNomor }} • Kelurahan {{ $kelurahan }}
-                                </p>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2">
-                                <input
-                                    type="file"
-                                    id="input-foto-profil"
-                                    name="foto_profil"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    class="sr-only"
+                                <img
+                                    id="preview-foto-img"
+                                    src="{{ $user->foto_profil_url ?? '' }}"
+                                    alt="{{ $user->nama }}"
+                                    class="w-full h-full object-cover {{ $user->foto_profil_url ? '' : 'hidden' }}"
                                 >
-                                <input type="hidden" name="hapus_foto_profil" id="input-hapus-foto" value="0">
+                                <span id="preview-initials" class="text-lg font-black text-[#1B4332] {{ $user->foto_profil_url ? 'hidden' : '' }}">
+                                    {{ $initials }}
+                                </span>
+                            </button>
 
-                                <label for="input-foto-profil"
-                                       class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <span id="label-pilih-foto">{{ $user->foto_profil_url ? 'Ganti Foto' : 'Upload Foto' }}</span>
-                                </label>
+                            <button
+                                type="button"
+                                id="btn-open-foto-modal"
+                                class="clay-btn-green absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full text-white border-2 border-[#FAF6F0] flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                                aria-label="Edit foto profil"
+                                title="Edit foto profil"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                                </svg>
+                            </button>
 
-                                <button type="button"
-                                        id="btn-hapus-foto"
-                                        class="{{ $user->foto_profil_url ? '' : 'hidden' }} px-2.5 py-1 rounded-full text-[11px] font-bold text-[#9E2A2B] hover:bg-red-50 transition-colors cursor-pointer">
-                                    Hapus
-                                </button>
+                            <input
+                                type="file"
+                                id="input-foto-profil"
+                                name="foto_profil"
+                                accept="image/jpeg,image/png,image/webp"
+                                class="sr-only"
+                            >
+                            <input type="hidden" name="hapus_foto_profil" id="input-hapus-foto" value="0">
+                        </div>
 
-                                <span class="text-[10px] text-[#63796E]">JPG/PNG/WebP • maks. 2 MB</span>
-                            </div>
-
+                        <div class="min-w-0">
+                            <h4 id="preview-nama" class="text-base font-black text-[#122A1E] truncate">
+                                {{ old('nama', $user->nama) }}
+                            </h4>
+                            <p class="text-xs text-[#52645B] mt-0.5 truncate">
+                                Warga RT {{ $rtNomor }} / RW {{ $rwNomor }} • Kelurahan {{ $kelurahan }}
+                            </p>
                             @error('foto_profil')
-                                <p class="text-[11px] font-bold text-[#B91C1C]">{{ $message }}</p>
+                                <p class="text-[11px] font-bold text-[#B91C1C] mt-1">{{ $message }}</p>
                             @enderror
-                            <p id="foto-error-client" class="hidden text-[11px] font-bold text-[#B91C1C]"></p>
+                            <p id="foto-error-inline" class="hidden text-[11px] font-bold text-[#B91C1C] mt-1"></p>
                         </div>
                     </div>
 
@@ -487,6 +486,149 @@
 
     </div>
 </div>
+
+<!-- =========================================================================
+     MODAL POPUP: UBAH FOTO PROFIL (DRAG & DROP PENYIMPANAN / AMBIL KAMERA)
+     ========================================================================= -->
+<div id="foto-profil-modal"
+     class="fixed inset-0 z-[1200] hidden items-center justify-center p-3 sm:p-6 bg-[#122A1E]/45 backdrop-blur-xs"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-foto-title">
+    <div class="clay-card-content w-full max-w-md overflow-hidden flex flex-col">
+
+        <!-- Header -->
+        <div class="p-5 pb-4 border-b border-[#E3DDD1] flex items-start justify-between gap-3">
+            <div>
+                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">
+                    FOTO PROFIL
+                </span>
+                <h3 id="modal-foto-title" class="text-base sm:text-lg font-black text-[#122A1E] mt-0.5">
+                    Ubah Foto Profil
+                </h3>
+            </div>
+
+            <button type="button"
+                    data-close-foto-modal
+                    class="clay-pill w-8 h-8 flex items-center justify-center text-xs font-bold text-[#52665B] hover:text-[#122A1E] shrink-0 cursor-pointer"
+                    aria-label="Tutup popup foto profil">
+                ✕
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-5 space-y-4">
+            <!-- Segmented Mode Switcher -->
+            <div class="clay-sunken-note p-1 grid grid-cols-2 gap-1 rounded-2xl">
+                <button type="button"
+                        id="tab-foto-storage"
+                        class="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer clay-nav-active shadow-xs inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    <span>Penyimpanan</span>
+                </button>
+                <button type="button"
+                        id="tab-foto-camera"
+                        class="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E] inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Ambil Kamera</span>
+                </button>
+            </div>
+
+            <!-- Panel 1: Penyimpanan (Drag & Drop) -->
+            <div id="panel-foto-storage" class="space-y-3">
+                <div id="foto-dropzone"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Seret dan lepas foto di sini atau klik untuk memilih file"
+                     class="clay-upload-dropzone p-7 flex flex-col items-center justify-center text-center cursor-pointer transition-all">
+                    <div class="clay-pill w-12 h-12 flex items-center justify-center text-[#1B4332] mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-xs sm:text-sm font-extrabold text-[#122A1E]">
+                        Seret &amp; lepas foto ke sini
+                    </p>
+                    <p class="text-[11px] text-[#52645B] mt-1">
+                        atau <span class="font-bold text-[#1B4332] underline underline-offset-2">klik untuk pilih dari perangkat</span>
+                    </p>
+                    <span class="mt-3 px-2.5 py-0.5 rounded-full bg-white/70 border border-[#DFDAD0] text-[10px] font-semibold text-[#60776C]">
+                        JPG, PNG, atau WebP • Maksimal 2 MB
+                    </span>
+                </div>
+            </div>
+
+            <!-- Panel 2: Ambil Kamera -->
+            <div id="panel-foto-camera" class="hidden space-y-3">
+                <div class="relative rounded-2xl overflow-hidden bg-[#122A1E] aspect-[4/3] border-2 border-white shadow-inner flex items-center justify-center">
+                    <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
+                    <canvas id="camera-canvas" class="hidden"></canvas>
+
+                    <div id="camera-placeholder" class="px-5 text-center text-[#D8F3DC] space-y-2">
+                        <div class="w-11 h-11 mx-auto rounded-2xl bg-white/10 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <p id="camera-status-text" class="text-xs font-semibold leading-relaxed">
+                            Mengaktifkan kamera perangkat...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button"
+                            id="btn-switch-camera"
+                            class="clay-pill px-3.5 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Balik Kamera</span>
+                    </button>
+
+                    <button type="button"
+                            id="btn-capture-camera"
+                            class="clay-btn-green px-5 py-2 text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2" />
+                        </svg>
+                        <span>Ambil Foto</span>
+                    </button>
+                </div>
+
+                <input type="file" id="input-camera-fallback" accept="image/*" capture="user" class="sr-only">
+                <div id="camera-fallback-wrap" class="hidden text-center">
+                    <label for="input-camera-fallback" class="clay-pill px-4 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>Buka Kamera Bawaan Perangkat</span>
+                    </label>
+                </div>
+            </div>
+
+            <p id="foto-modal-error" class="hidden text-[11px] font-bold text-[#B91C1C] text-center"></p>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-5 py-3.5 border-t border-[#E3DDD1] flex items-center justify-between gap-3">
+            <button type="button"
+                    id="btn-hapus-foto"
+                    class="{{ $user->foto_profil_url ? '' : 'hidden' }} px-3 py-1.5 rounded-full text-xs font-bold text-[#9E2A2B] hover:bg-red-50 transition-colors cursor-pointer">
+                Hapus Foto
+            </button>
+            <button type="button"
+                    data-close-foto-modal
+                    class="clay-btn-cancel ml-auto px-4 py-2 text-xs font-bold cursor-pointer">
+                Batal
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -505,10 +647,126 @@ document.addEventListener('DOMContentLoaded', () => {
     const fotoInput = document.getElementById('input-foto-profil');
     const hapusFotoInput = document.getElementById('input-hapus-foto');
     const hapusFotoBtn = document.getElementById('btn-hapus-foto');
-    const pilihFotoLabel = document.getElementById('label-pilih-foto');
-    const fotoClientError = document.getElementById('foto-error-client');
+    const fotoInlineError = document.getElementById('foto-error-inline');
+    const fotoModalError = document.getElementById('foto-modal-error');
     const dirtyStatus = document.getElementById('profil-dirty-status');
     const resetBtn = document.getElementById('btn-reset-profil');
+
+    // Modal & camera elements
+    const fotoModal = document.getElementById('foto-profil-modal');
+    const openModalBtn = document.getElementById('btn-open-foto-modal');
+    const avatarTriggerBtn = document.getElementById('btn-avatar-preview-trigger');
+    const tabStorage = document.getElementById('tab-foto-storage');
+    const tabCamera = document.getElementById('tab-foto-camera');
+    const panelStorage = document.getElementById('panel-foto-storage');
+    const panelCamera = document.getElementById('panel-foto-camera');
+    const dropzone = document.getElementById('foto-dropzone');
+    const cameraVideo = document.getElementById('camera-video');
+    const cameraCanvas = document.getElementById('camera-canvas');
+    const cameraPlaceholder = document.getElementById('camera-placeholder');
+    const cameraStatusText = document.getElementById('camera-status-text');
+    const switchCameraBtn = document.getElementById('btn-switch-camera');
+    const captureCameraBtn = document.getElementById('btn-capture-camera');
+    const cameraFallbackWrap = document.getElementById('camera-fallback-wrap');
+    const cameraFallbackInput = document.getElementById('input-camera-fallback');
+
+    let cameraStream = null;
+    let currentFacingMode = 'user';
+    let tempObjectUrl = null;
+
+    const showFotoError = (message) => {
+        if (fotoModalError) {
+            fotoModalError.textContent = message;
+            fotoModalError.classList.toggle('hidden', !message);
+        }
+        if (fotoInlineError) {
+            fotoInlineError.textContent = message;
+            fotoInlineError.classList.toggle('hidden', !message);
+        }
+    };
+
+    const stopCameraStream = () => {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach((track) => track.stop());
+            cameraStream = null;
+        }
+        if (cameraVideo) {
+            cameraVideo.srcObject = null;
+            cameraVideo.classList.add('hidden');
+        }
+        if (cameraPlaceholder) {
+            cameraPlaceholder.classList.remove('hidden');
+        }
+    };
+
+    const startCameraStream = async () => {
+        stopCameraStream();
+        if (cameraFallbackWrap) cameraFallbackWrap.classList.add('hidden');
+        if (captureCameraBtn) captureCameraBtn.disabled = true;
+        if (cameraStatusText) cameraStatusText.textContent = 'Mengaktifkan kamera perangkat...';
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (cameraStatusText) cameraStatusText.textContent = 'Browser ini tidak mendukung akses kamera langsung.';
+            if (cameraFallbackWrap) cameraFallbackWrap.classList.remove('hidden');
+            return;
+        }
+
+        try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: currentFacingMode },
+                audio: false,
+            });
+            if (cameraVideo) {
+                cameraVideo.srcObject = cameraStream;
+                cameraVideo.classList.toggle('scale-x-[-1]', currentFacingMode === 'user');
+                cameraVideo.classList.remove('hidden');
+            }
+            if (cameraPlaceholder) cameraPlaceholder.classList.add('hidden');
+            if (captureCameraBtn) captureCameraBtn.disabled = false;
+        } catch (_) {
+            if (cameraStatusText) cameraStatusText.textContent = 'Izin kamera ditolak atau kamera tidak ditemukan.';
+            if (cameraFallbackWrap) cameraFallbackWrap.classList.remove('hidden');
+        }
+    };
+
+    const switchFotoTab = (mode) => {
+        showFotoError('');
+        const isCamera = mode === 'camera';
+        if (panelStorage) panelStorage.classList.toggle('hidden', isCamera);
+        if (panelCamera) panelCamera.classList.toggle('hidden', !isCamera);
+
+        if (tabStorage && tabCamera) {
+            tabStorage.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCamera ? 'text-[#44594D] hover:text-[#122A1E]' : 'clay-nav-active shadow-xs');
+            tabCamera.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCamera ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]');
+        }
+
+        if (isCamera) {
+            startCameraStream();
+        } else {
+            stopCameraStream();
+        }
+    };
+
+    const closeFotoModal = () => {
+        stopCameraStream();
+        if (fotoModal) {
+            fotoModal.classList.add('hidden');
+            fotoModal.classList.remove('flex');
+        }
+        document.body.classList.remove('overflow-hidden');
+        if (fotoModalError) {
+            fotoModalError.textContent = '';
+            fotoModalError.classList.add('hidden');
+        }
+    };
+
+    const openFotoModal = () => {
+        if (!fotoModal) return;
+        switchFotoTab('storage');
+        fotoModal.classList.remove('hidden');
+        fotoModal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+    };
 
     if (form && namaInput && emailInput && teleponInput && alamatInput && notifToggle) {
         const initialFotoUrl = previewFotoImg ? previewFotoImg.getAttribute('src') : '';
@@ -520,7 +778,6 @@ document.addEventListener('DOMContentLoaded', () => {
             notif: notifToggle.checked,
             hasFoto: Boolean(initialFotoUrl),
         };
-        let tempObjectUrl = null;
 
         const computeInitials = (fullName) => {
             const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
@@ -540,13 +797,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 previewFotoImg.classList.remove('hidden');
                 previewInitials.classList.add('hidden');
                 if (hapusFotoBtn) hapusFotoBtn.classList.remove('hidden');
-                if (pilihFotoLabel) pilihFotoLabel.textContent = 'Ganti Foto';
             } else {
                 previewFotoImg.removeAttribute('src');
                 previewFotoImg.classList.add('hidden');
                 previewInitials.classList.remove('hidden');
                 if (hapusFotoBtn) hapusFotoBtn.classList.add('hidden');
-                if (pilihFotoLabel) pilihFotoLabel.textContent = 'Upload Foto';
             }
         };
 
@@ -588,41 +843,128 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        const applySelectedFile = (file) => {
+            showFotoError('');
+            if (!file) {
+                return false;
+            }
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                showFotoError('Format foto harus JPG, PNG, atau WebP.');
+                return false;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showFotoError('Ukuran foto maksimal 2 MB.');
+                return false;
+            }
+
+            if (fotoInput) {
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    fotoInput.files = dt.files;
+                } catch (_) {
+                    // Fallback if DataTransfer is restricted
+                }
+            }
+
+            if (tempObjectUrl) URL.revokeObjectURL(tempObjectUrl);
+            tempObjectUrl = URL.createObjectURL(file);
+            if (hapusFotoInput) hapusFotoInput.value = '0';
+            setAvatarPreview(tempObjectUrl);
+            refreshUiState();
+            closeFotoModal();
+            return true;
+        };
+
+        if (openModalBtn) openModalBtn.addEventListener('click', openFotoModal);
+        if (avatarTriggerBtn) avatarTriggerBtn.addEventListener('click', openFotoModal);
+        if (tabStorage) tabStorage.addEventListener('click', () => switchFotoTab('storage'));
+        if (tabCamera) tabCamera.addEventListener('click', () => switchFotoTab('camera'));
+
         if (fotoInput) {
             fotoInput.addEventListener('change', () => {
-                if (fotoClientError) {
-                    fotoClientError.textContent = '';
-                    fotoClientError.classList.add('hidden');
-                }
                 const file = fotoInput.files && fotoInput.files[0];
-                if (!file) {
-                    refreshUiState();
-                    return;
-                }
+                if (!file) return;
+                const ok = applySelectedFile(file);
+                if (!ok) fotoInput.value = '';
+            });
+        }
 
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                if (!allowedTypes.includes(file.type)) {
-                    fotoInput.value = '';
-                    if (fotoClientError) {
-                        fotoClientError.textContent = 'Format foto harus JPG, PNG, atau WebP.';
-                        fotoClientError.classList.remove('hidden');
-                    }
-                    return;
-                }
-                if (file.size > 2 * 1024 * 1024) {
-                    fotoInput.value = '';
-                    if (fotoClientError) {
-                        fotoClientError.textContent = 'Ukuran foto maksimal 2 MB.';
-                        fotoClientError.classList.remove('hidden');
-                    }
-                    return;
-                }
+        if (cameraFallbackInput) {
+            cameraFallbackInput.addEventListener('change', () => {
+                const file = cameraFallbackInput.files && cameraFallbackInput.files[0];
+                if (!file) return;
+                applySelectedFile(file);
+                cameraFallbackInput.value = '';
+            });
+        }
 
-                if (tempObjectUrl) URL.revokeObjectURL(tempObjectUrl);
-                tempObjectUrl = URL.createObjectURL(file);
-                if (hapusFotoInput) hapusFotoInput.value = '0';
-                setAvatarPreview(tempObjectUrl);
-                refreshUiState();
+        if (dropzone) {
+            dropzone.addEventListener('click', () => {
+                if (fotoInput) fotoInput.click();
+            });
+            dropzone.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (fotoInput) fotoInput.click();
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach((evtName) => {
+                dropzone.addEventListener(evtName, (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    dropzone.classList.add('border-[#2D6A4F]', 'bg-[#E6F3EB]/70');
+                });
+            });
+            ['dragleave', 'drop'].forEach((evtName) => {
+                dropzone.addEventListener(evtName, (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    dropzone.classList.remove('border-[#2D6A4F]', 'bg-[#E6F3EB]/70');
+                });
+            });
+            dropzone.addEventListener('drop', (event) => {
+                const files = event.dataTransfer && event.dataTransfer.files;
+                if (files && files.length > 0) {
+                    applySelectedFile(files[0]);
+                }
+            });
+        }
+
+        if (switchCameraBtn) {
+            switchCameraBtn.addEventListener('click', () => {
+                currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+                startCameraStream();
+            });
+        }
+
+        if (captureCameraBtn) {
+            captureCameraBtn.addEventListener('click', () => {
+                if (!cameraVideo || !cameraCanvas || !cameraStream) return;
+                const vw = cameraVideo.videoWidth || 640;
+                const vh = cameraVideo.videoHeight || 480;
+                cameraCanvas.width = vw;
+                cameraCanvas.height = vh;
+                const ctx = cameraCanvas.getContext('2d');
+                if (!ctx) return;
+
+                if (currentFacingMode === 'user') {
+                    ctx.translate(vw, 0);
+                    ctx.scale(-1, 1);
+                }
+                ctx.drawImage(cameraVideo, 0, 0, vw, vh);
+
+                cameraCanvas.toBlob((blob) => {
+                    if (!blob) {
+                        showFotoError('Gagal menangkap gambar dari kamera.');
+                        return;
+                    }
+                    const capturedFile = new File([blob], 'foto-profil-kamera.jpg', { type: 'image/jpeg' });
+                    applySelectedFile(capturedFile);
+                }, 'image/jpeg', 0.9);
             });
         }
 
@@ -636,6 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (hapusFotoInput) hapusFotoInput.value = '1';
                 setAvatarPreview('');
                 refreshUiState();
+                closeFotoModal();
             });
         }
 
@@ -653,10 +996,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 notifToggle.checked = initialSnapshot.notif;
                 if (fotoInput) fotoInput.value = '';
                 if (hapusFotoInput) hapusFotoInput.value = '0';
-                if (fotoClientError) {
-                    fotoClientError.textContent = '';
-                    fotoClientError.classList.add('hidden');
-                }
+                showFotoError('');
                 setAvatarPreview(initialFotoUrl);
                 refreshUiState();
             });
@@ -664,6 +1004,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-close-foto-modal]') || event.target === fotoModal) {
+            closeFotoModal();
+            return;
+        }
+
         const toggleBtn = event.target.closest('[data-toggle-password]');
         if (!toggleBtn) {
             return;
@@ -676,6 +1021,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && fotoModal && !fotoModal.classList.contains('hidden')) {
+            closeFotoModal();
+        }
     });
 });
 </script>

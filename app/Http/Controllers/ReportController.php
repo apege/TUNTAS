@@ -232,6 +232,11 @@ class ReportController extends Controller
             $scope = 'rt';
         }
 
+        $mode = (string) $request->query('mode', 'lokasi');
+        if (! in_array($mode, ['lokasi', 'titik_rawan'], true)) {
+            $mode = 'lokasi';
+        }
+
         $activeKategori = (string) $request->query('kategori', 'semua');
         $activeStatus = (string) $request->query('status', 'semua');
         if (! in_array($activeStatus, ['semua', 'menunggu', 'diproses', 'konfirmasi', 'selesai'], true)) {
@@ -269,6 +274,7 @@ class ReportController extends Controller
         $laporans = Report::query()
             ->when(! empty($targetWilayahIds), fn (Builder $q): Builder => $q->whereIn('wilayah_id', $targetWilayahIds))
             ->where('status_penerimaan', '!=', 'ditolak')
+            ->when($mode === 'titik_rawan', fn (Builder $q): Builder => $q->where('created_at', '>=', now()->subDays(60)))
             ->with([
                 'kategori',
                 'wilayah',
@@ -337,6 +343,7 @@ class ReportController extends Controller
             'laporans' => $laporans,
             'kategoris' => $kategoris,
             'scope' => $scope,
+            'mode' => $mode,
             'activeKategori' => $activeKategori,
             'activeStatus' => $activeStatus,
             'search' => $search,

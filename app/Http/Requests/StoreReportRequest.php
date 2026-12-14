@@ -33,7 +33,15 @@ class StoreReportRequest extends FormRequest
             'dampak' => ['required', 'string', 'in:rendah,sedang,tinggi'],
             'urgensi' => ['required', 'string', 'in:rendah,sedang,tinggi,mendesak'],
             'uraian' => ['required', 'string', 'min:20', 'max:1500'],
-            'foto' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'foto' => [
+                'nullable',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'extensions:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
         ];
     }
 
@@ -73,7 +81,11 @@ class StoreReportRequest extends FormRequest
             'uraian.required' => 'Uraian masalah wajib diisi.',
             'uraian.min' => 'Uraian masalah minimal :min karakter agar kronologi masalah cukup jelas.',
             'uraian.max' => 'Uraian masalah maksimal :max karakter.',
+            'foto.file' => 'Foto pendukung tidak valid.',
             'foto.image' => 'File foto pendukung harus berupa gambar (JPG, PNG, atau WebP).',
+            'foto.mimes' => 'Format foto pendukung harus JPG, PNG, atau WebP.',
+            'foto.mimetypes' => 'Tipe file foto pendukung tidak valid. Hanya JPG, PNG, atau WebP yang diizinkan.',
+            'foto.extensions' => 'Ekstensi file foto pendukung harus .jpg, .jpeg, .png, atau .webp.',
             'foto.max' => 'Ukuran foto pendukung tidak boleh melebihi 5 MB.',
         ];
     }

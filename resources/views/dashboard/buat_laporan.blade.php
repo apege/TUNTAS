@@ -540,7 +540,7 @@
                         <!-- Native mobile camera capture fallback -->
                         <input type="file"
                                id="foto-camera-fallback"
-                               accept="image/*"
+                               accept="image/jpeg,image/png,image/webp"
                                capture="environment"
                                class="hidden">
 
@@ -1502,7 +1502,11 @@
             if (!file) return;
 
             const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!validTypes.includes(file.type)) {
+            const validExts = ['.jpg', '.jpeg', '.png', '.webp'];
+            const fileNameLower = String(file.name || '').toLowerCase();
+            const hasValidExt = validExts.some((ext) => fileNameLower.endsWith(ext));
+
+            if (!validTypes.includes(file.type) || !hasValidExt) {
                 alert('Format foto harus JPG, PNG, atau WebP.');
                 if (fotoInput) fotoInput.value = '';
                 return;

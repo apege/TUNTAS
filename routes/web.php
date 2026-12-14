@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminRtController;
+use App\Http\Controllers\AdminRwController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotifikasiController;
@@ -57,9 +59,52 @@ Route::middleware('auth')->group(function () {
     Route::get('/warga/profil', [ProfileController::class, 'index'])->name('warga.profil.index');
     Route::put('/warga/profil', [ProfileController::class, 'update'])->name('warga.profil.update');
     Route::put('/warga/profil/password', [ProfileController::class, 'updatePassword'])->name('warga.profil.password');
-    Route::get('/admin-rt/dashboard', [DashboardController::class, 'adminRt'])->name('admin-rt.dashboard');
-    Route::get('/admin-rw/dashboard', [DashboardController::class, 'adminRw'])->name('admin-rw.dashboard');
+    // Workspace Admin RT
+    Route::prefix('admin-rt')->name('admin-rt.')->group(function () {
+        Route::get('/dashboard', [AdminRtController::class, 'dashboard'])->name('dashboard');
+        Route::get('/laporan', [AdminRtController::class, 'laporan'])->name('laporan.index');
+        Route::post('/laporan/{report}/verifikasi', [AdminRtController::class, 'verifikasiLaporan'])->name('laporan.verifikasi');
+        Route::get('/kasus', [AdminRtController::class, 'kasus'])->name('kasus.index');
+        Route::post('/kasus', [AdminRtController::class, 'storeKasus'])->name('kasus.store');
+        Route::put('/kasus/{kasus}', [AdminRtController::class, 'updateKasus'])->name('kasus.update');
+        Route::post('/kasus/{kasus}/tugaskan', [AdminRtController::class, 'tugaskanPetugas'])->name('kasus.tugaskan');
+        Route::get('/rekomendasi', [AdminRtController::class, 'rekomendasi'])->name('rekomendasi.index');
+        Route::post('/rekomendasi/gabung', [AdminRtController::class, 'gabungRekomendasi'])->name('rekomendasi.gabung');
+        Route::get('/peta', [AdminRtController::class, 'peta'])->name('peta.index');
+        Route::get('/analitik', [AdminRtController::class, 'analitik'])->name('analitik.index');
+        Route::get('/analitik/export', [AdminRtController::class, 'exportAnalitikCsv'])->name('analitik.export');
+        Route::get('/pengumuman', [AdminRtController::class, 'pengumuman'])->name('pengumuman.index');
+        Route::post('/pengumuman', [AdminRtController::class, 'storePengumuman'])->name('pengumuman.store');
+        Route::delete('/pengumuman/{pengumuman}', [AdminRtController::class, 'destroyPengumuman'])->name('pengumuman.destroy');
+        Route::get('/profil', [AdminRtController::class, 'profil'])->name('profil.index');
+        Route::put('/profil', [AdminRtController::class, 'updateProfil'])->name('profil.update');
+        Route::put('/profil/notifikasi', [AdminRtController::class, 'updateNotifikasi'])->name('profil.notifikasi');
+        Route::put('/profil/password', [AdminRtController::class, 'updatePassword'])->name('profil.password');
+    });
+
+    // Workspace Admin RW
+    Route::prefix('admin-rw')->name('admin-rw.')->group(function () {
+        Route::get('/dashboard', [AdminRwController::class, 'dashboard'])->name('dashboard');
+        Route::get('/laporan', [AdminRwController::class, 'laporan'])->name('laporan.index');
+        Route::post('/laporan/{report}/verifikasi', [AdminRwController::class, 'verifikasiLaporan'])->name('laporan.verifikasi');
+        Route::get('/kasus', [AdminRwController::class, 'kasus'])->name('kasus.index');
+        Route::post('/kasus', [AdminRwController::class, 'storeKasus'])->name('kasus.store');
+        Route::put('/kasus/{kasus}', [AdminRwController::class, 'updateKasus'])->name('kasus.update');
+        Route::post('/kasus/{kasus}/tugaskan', [AdminRwController::class, 'tugaskanPetugas'])->name('kasus.tugaskan');
+        Route::get('/direktori', [AdminRwController::class, 'direktori'])->name('direktori.index');
+        Route::get('/peta', [AdminRwController::class, 'peta'])->name('peta.index');
+        Route::get('/analitik', [AdminRwController::class, 'analitik'])->name('analitik.index');
+        Route::get('/pengumuman', [AdminRwController::class, 'pengumuman'])->name('pengumuman.index');
+        Route::post('/pengumuman', [AdminRwController::class, 'storePengumuman'])->name('pengumuman.store');
+        Route::delete('/pengumuman/{pengumuman}', [AdminRwController::class, 'destroyPengumuman'])->name('pengumuman.destroy');
+        Route::get('/profil', [AdminRwController::class, 'profil'])->name('profil.index');
+        Route::put('/profil', [AdminRwController::class, 'updateProfil'])->name('profil.update');
+        Route::put('/profil/foto', [ProfileController::class, 'updateFoto'])->name('profil.foto');
+        Route::put('/profil/password', [AdminRwController::class, 'updatePassword'])->name('profil.password');
+    });
+
     Route::get('/petugas/dashboard', [DashboardController::class, 'petugas'])->name('petugas.dashboard');
+    Route::put('/petugas/profil/foto', [ProfileController::class, 'updateFoto'])->name('petugas.profil.foto');
 
     // Manajemen Notifikasi
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');

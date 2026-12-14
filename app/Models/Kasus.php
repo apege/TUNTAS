@@ -99,4 +99,83 @@ class Kasus extends Model
     {
         return $this->hasMany(Review::class, 'kasus_id');
     }
+
+    /**
+     * Label status kasus yang ramah pengguna.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'menunggu' => 'Menunggu Penanganan',
+            'diproses' => 'Sedang Diproses',
+            'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+            'selesai' => 'Selesai',
+            'dibuka_kembali' => 'Dibuka Kembali',
+            default => 'Menunggu',
+        };
+    }
+
+    /**
+     * Styling badge status kasus.
+     *
+     * @return array{bg: string, text: string, dot: string}
+     */
+    public function getStatusBadgeAttribute(): array
+    {
+        return match ($this->status) {
+            'diproses' => [
+                'bg' => 'bg-[#E0E7FF]',
+                'text' => 'text-[#3730A3]',
+                'dot' => 'bg-[#4F46E5]',
+            ],
+            'menunggu_konfirmasi' => [
+                'bg' => 'bg-[#EDE9FE]',
+                'text' => 'text-[#5B21B6]',
+                'dot' => 'bg-[#7C3AED]',
+            ],
+            'selesai' => [
+                'bg' => 'bg-[#DCFCE7]',
+                'text' => 'text-[#166534]',
+                'dot' => 'bg-[#16A34A]',
+            ],
+            'dibuka_kembali' => [
+                'bg' => 'bg-[#FEE2E2]',
+                'text' => 'text-[#B91C1C]',
+                'dot' => 'bg-[#DC2626]',
+            ],
+            default => [
+                'bg' => 'bg-[#FEF3C7]',
+                'text' => 'text-[#B45309]',
+                'dot' => 'bg-[#D97706]',
+            ],
+        };
+    }
+
+    /**
+     * Label prioritas kasus.
+     */
+    public function getPrioritasLabelAttribute(): string
+    {
+        return match ($this->prioritas) {
+            'mendesak' => 'Mendesak',
+            'tinggi' => 'Tinggi',
+            'sedang' => 'Sedang',
+            default => 'Rendah',
+        };
+    }
+
+    /**
+     * Styling badge prioritas kasus.
+     *
+     * @return array{bg: string, text: string}
+     */
+    public function getPrioritasBadgeAttribute(): array
+    {
+        return match ($this->prioritas) {
+            'mendesak' => ['bg' => 'bg-[#FEE2E2]', 'text' => 'text-[#B91C1C]'],
+            'tinggi' => ['bg' => 'bg-[#FFEDD5]', 'text' => 'text-[#C2410C]'],
+            'sedang' => ['bg' => 'bg-[#FEF3C7]', 'text' => 'text-[#B45309]'],
+            default => ['bg' => 'bg-[#E8F1EC]', 'text' => 'text-[#245640]'],
+        };
+    }
 }

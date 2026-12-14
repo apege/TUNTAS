@@ -603,7 +603,7 @@
                     </button>
                 </div>
 
-                <input type="file" id="input-camera-fallback" accept="image/*" capture="user" class="sr-only">
+                <input type="file" id="input-camera-fallback" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-only">
                 <div id="camera-fallback-wrap" class="hidden text-center">
                     <label for="input-camera-fallback" class="clay-pill px-4 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
                         <span>Buka Kamera Bawaan Perangkat</span>
@@ -850,7 +850,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!allowedTypes.includes(file.type)) {
+            const allowedExts = ['.jpg', '.jpeg', '.png', '.webp'];
+            const fileNameLower = String(file.name || '').toLowerCase();
+            const hasValidExt = allowedExts.some((ext) => fileNameLower.endsWith(ext));
+
+            if (!allowedTypes.includes(file.type) || !hasValidExt) {
                 showFotoError('Format foto harus JPG, PNG, atau WebP.');
                 return false;
             }

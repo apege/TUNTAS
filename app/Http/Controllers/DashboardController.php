@@ -253,8 +253,20 @@ class DashboardController extends Controller
      */
     public function petugas(): View
     {
+        /** @var User|null $user */
+        $user = Auth::user();
+        $initials = 'PT';
+
+        if ($user && ! empty($user->nama)) {
+            $words = preg_split('/\s+/', trim($user->nama)) ?: [];
+            $initials = count($words) >= 2
+                ? strtoupper(substr($words[0], 0, 1).substr($words[1], 0, 1))
+                : strtoupper(substr($user->nama, 0, 2));
+        }
+
         return view('dashboard.petugas', [
-            'user' => Auth::user(),
+            'user' => $user,
+            'initials' => $initials,
         ]);
     }
 }

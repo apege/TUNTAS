@@ -122,7 +122,7 @@
 
     <!-- ================= SINGLE-ROW CLAY STATUS TABS RAIL ================= -->
     <section aria-label="Filter status laporan">
-        <div class="clay-sunken-note p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div class="clay-sunken-note p-1.5 inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar">
             @foreach ($statusTabs as $tabKey => $tabMeta)
                 @php
                     $isActiveTab = $activeStatus === $tabKey;

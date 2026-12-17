@@ -80,13 +80,13 @@
 
                     <!-- ================= FIELD 1: KATEGORI MASALAH ================= -->
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <label class="block text-xs sm:text-sm font-extrabold text-[#142D21]">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 mb-2.5">
+                            <label class="block text-xs sm:text-sm font-extrabold text-[#142D21] whitespace-nowrap shrink-0">
                                 Kategori masalah <span class="text-red-500">*</span>
                             </label>
-                            <span id="kategori-selected-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F1EC] text-[#1B4332] text-[10px] sm:text-[11px] font-bold">
-                                <span id="kategori-pill-dot" class="w-2 h-2 rounded-full" style="background-color: {{ $initialKategori->warna_peta ?? '#1B4332' }}"></span>
-                                <span id="kategori-pill-name">{{ $initialKategori->nama ?? 'Pilih kategori' }}</span>
+                            <span id="kategori-selected-pill" class="self-start sm:self-auto inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 sm:py-0.5 rounded-full bg-[#E8F1EC] text-[#1B4332] text-[11px] font-bold">
+                                <span id="kategori-pill-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $initialKategori->warna_peta ?? '#1B4332' }}"></span>
+                                <span id="kategori-pill-name" class="truncate">{{ $initialKategori->nama ?? 'Pilih kategori' }}</span>
                             </span>
                         </div>
 

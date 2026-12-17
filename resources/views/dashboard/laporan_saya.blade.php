@@ -36,18 +36,20 @@
             Pantau setiap perkembangan laporan Anda dari verifikasi RT hingga tuntas di lapangan.
         </p>
 
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             <!-- Custom Clay Category Filter Dropdown -->
-            <div class="relative" id="filter-kategori-wrap">
+            <div class="relative w-full sm:w-auto min-w-0" id="filter-kategori-wrap">
                 <button type="button"
                         id="filter-kategori-trigger"
                         onclick="toggleFilterDropdown('kategori', event)"
-                        class="clay-select-trigger px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
-                    <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span>{{ $activeKategoriLabel }}</span>
-                    <svg id="filter-kategori-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="clay-select-trigger w-full sm:w-auto justify-between sm:justify-start px-3.5 py-2.5 sm:py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <span class="truncate">{{ $activeKategoriLabel }}</span>
+                    </span>
+                    <svg id="filter-kategori-chevron" class="w-3.5 h-3.5 text-[#52665B] shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
@@ -79,16 +81,18 @@
             </div>
 
             <!-- Custom Clay Sort Dropdown -->
-            <div class="relative" id="filter-sort-wrap">
+            <div class="relative w-full sm:w-auto min-w-0" id="filter-sort-wrap">
                 <button type="button"
                         id="filter-sort-trigger"
                         onclick="toggleFilterDropdown('sort', event)"
-                        class="clay-select-trigger px-3.5 py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
-                    <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-                    </svg>
-                    <span>{{ $activeSortLabel }}</span>
-                    <svg id="filter-sort-chevron" class="w-3.5 h-3.5 text-[#52665B] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        class="clay-select-trigger w-full sm:w-auto justify-between sm:justify-start px-3.5 py-2.5 sm:py-2 flex items-center gap-2 text-xs font-bold text-[#142D21]">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                        </svg>
+                        <span class="truncate">{{ $activeSortLabel }}</span>
+                    </span>
+                    <svg id="filter-sort-chevron" class="w-3.5 h-3.5 text-[#52665B] shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
@@ -109,11 +113,14 @@
                 </div>
             </div>
 
+            <!-- Per-Page Selector -->
+            <x-per-page-dropdown :per-page="$perPage ?? 10" id="laporan-saya-per-page" :full-mobile="true" />
+
             <!-- Primary CTA -->
             <a href="{{ route('warga.laporan.create') }}"
-               class="clay-btn-green inline-flex items-center gap-2 px-4 py-2 text-white font-bold text-xs shadow-md hover:shadow-lg transition-all">
+               class="clay-btn-green w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-white font-bold text-xs shadow-md hover:shadow-lg transition-all whitespace-nowrap">
                 <span>Buat Laporan</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
             </a>

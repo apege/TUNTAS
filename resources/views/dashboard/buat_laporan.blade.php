@@ -588,7 +588,7 @@
 
                             <!-- State 2: Live Camera Viewfinder -->
                             <div id="foto-camera-state" class="hidden w-full flex flex-col items-center space-y-3">
-                                <div class="relative w-full max-w-md rounded-2xl overflow-hidden bg-[#112B1F] border-2 border-white shadow-md">
+                                <div id="camera-video-wrap" class="relative w-full max-w-md rounded-2xl overflow-hidden bg-[#112B1F] border-2 border-white shadow-md">
                                     <video id="camera-video" autoplay playsinline muted class="w-full aspect-video object-cover"></video>
                                     <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-[10px] font-bold text-white inline-flex items-center gap-1.5">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -597,13 +597,21 @@
                                 </div>
 
                                 <!-- Camera Permission / Error Fallback Notice -->
-                                <div id="camera-error-box" class="hidden w-full max-w-md p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-center space-y-2">
-                                    <p id="camera-error-text" class="font-medium"></p>
-                                    <button type="button"
-                                            onclick="document.getElementById('foto-camera-fallback').click()"
-                                            class="clay-pill px-3.5 py-1.5 text-[11px] font-bold text-[#1B4332] cursor-pointer">
-                                        Buka Kamera / Galeri Perangkat
-                                    </button>
+                                <div id="camera-error-box" class="hidden w-full max-w-md p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-center space-y-2.5">
+                                    <p id="camera-error-text" class="font-medium leading-relaxed"></p>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                        <button type="button"
+                                                id="btn-retry-camera"
+                                                onclick="startCameraStream()"
+                                                class="hidden clay-pill px-3.5 py-1.5 text-[11px] font-bold text-[#1B4332] cursor-pointer">
+                                            Coba Minta Izin Lagi
+                                        </button>
+                                        <button type="button"
+                                                onclick="document.getElementById('foto-camera-fallback').click()"
+                                                class="clay-btn-green px-3.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
+                                            Buka Kamera Perangkat
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -1471,12 +1479,26 @@
         const emptyState = document.getElementById('foto-empty-state');
         const cameraState = document.getElementById('foto-camera-state');
         const previewState = document.getElementById('foto-preview-state');
+        const cameraVideoWrap = document.getElementById('camera-video-wrap');
         const cameraVideo = document.getElementById('camera-video');
         const cameraErrorBox = document.getElementById('camera-error-box');
         const cameraErrorText = document.getElementById('camera-error-text');
+        const btnRetryCamera = document.getElementById('btn-retry-camera');
         const btnCapture = document.getElementById('btn-capture-snapshot');
         const btnSwitchCamera = document.getElementById('btn-switch-camera');
         const cameraFallbackInput = document.getElementById('foto-camera-fallback');
+
+        function setLiveCameraControlsVisible(visible) {
+            if (cameraVideoWrap) cameraVideoWrap.classList.toggle('hidden', !visible);
+            if (btnCapture) {
+                btnCapture.classList.toggle('hidden', !visible);
+                btnCapture.classList.toggle('inline-flex', visible);
+            }
+            if (btnSwitchCamera) {
+                btnSwitchCamera.classList.toggle('hidden', !visible);
+                btnSwitchCamera.classList.toggle('inline-flex', visible);
+            }
+        }
 
         function stopCameraStream() {
             if (activeMediaStream) {
@@ -1540,18 +1562,18 @@
             stopCameraStream();
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setLiveCameraControlsVisible(false);
+                if (btnRetryCamera) btnRetryCamera.classList.add('hidden');
                 if (cameraErrorBox && cameraErrorText) {
-                    cameraErrorText.textContent = 'Browser tidak mendukung kamera langsung di halaman ini. Gunakan kamera bawaan perangkat di bawah.';
+                    cameraErrorText.textContent = 'Kamera langsung di browser butuh koneksi HTTPS atau localhost. Ketuk tombol di bawah untuk langsung membuka kamera HP Anda.';
                     cameraErrorBox.classList.remove('hidden');
                 }
-                if (btnCapture) btnCapture.classList.add('hidden');
-                if (btnSwitchCamera) btnSwitchCamera.classList.add('hidden');
                 return;
             }
 
             if (cameraErrorBox) cameraErrorBox.classList.add('hidden');
-            if (btnCapture) btnCapture.classList.remove('hidden');
-            if (btnSwitchCamera) btnSwitchCamera.classList.remove('hidden');
+            if (btnRetryCamera) btnRetryCamera.classList.add('hidden');
+            setLiveCameraControlsVisible(true);
 
             try {
                 activeMediaStream = await navigator.mediaDevices.getUserMedia({
@@ -1573,18 +1595,25 @@
                         cameraVideo.srcObject = activeMediaStream;
                     }
                 } catch (fallbackErr) {
+                    setLiveCameraControlsVisible(false);
+                    if (btnRetryCamera) btnRetryCamera.classList.remove('hidden');
                     if (cameraErrorBox && cameraErrorText) {
-                        cameraErrorText.textContent = 'Izin kamera belum aktif atau kamera tidak terdeteksi. Izinkan akses kamera browser atau buka kamera perangkat.';
+                        cameraErrorText.textContent = 'Izin kamera belum diaktifkan di browser. Ketuk "Coba Minta Izin Lagi" setelah mengizinkan kamera, atau buka kamera bawaan perangkat.';
                         cameraErrorBox.classList.remove('hidden');
                     }
-                    if (btnCapture) btnCapture.classList.add('hidden');
-                    if (btnSwitchCamera) btnSwitchCamera.classList.add('hidden');
                 }
             }
         }
 
+        window.startCameraStream = startCameraStream;
+
         window.openCameraCapture = function (event) {
             if (event) event.stopPropagation();
+            // Jika browser dibuka lewat HTTP LAN (bukan HTTPS/localhost), langsung buka kamera bawaan HP dalam 1 klik
+            if ((!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) && cameraFallbackInput) {
+                cameraFallbackInput.click();
+                return;
+            }
             if (emptyState) emptyState.classList.add('hidden');
             if (previewState) previewState.classList.add('hidden');
             if (cameraState) cameraState.classList.remove('hidden');

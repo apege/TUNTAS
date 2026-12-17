@@ -509,7 +509,7 @@
                                   maxlength="1500"
                                   placeholder="{{ $initialKategori->placeholder_uraian ?? 'Jelaskan kondisi, sejak kapan terjadi, dan dampaknya bagi warga...' }}"
                                   required
-                                  class="clay-input w-full px-4 py-3 text-xs sm:text-sm text-[#142D21] placeholder-[#798D82] focus:ring-0 leading-relaxed">{{ old('uraian') }}</textarea>
+                                  class="clay-input w-full min-h-[132px] resize-none sm:resize-y px-4 py-3 text-xs sm:text-sm text-[#142D21] placeholder-[#798D82] focus:ring-0 leading-relaxed">{{ old('uraian') }}</textarea>
                         
                         <div class="flex items-center justify-between text-[11px] text-[#697D72] mt-1.5 px-1 font-medium">
                             <span>

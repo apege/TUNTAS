@@ -86,7 +86,7 @@
 
             <!-- Panel 2: Ambil Kamera -->
             <div id="{{ $modalId }}-panel-camera" class="hidden space-y-3">
-                <div class="relative rounded-2xl overflow-hidden bg-[#122A1E] aspect-[4/3] border-2 border-white shadow-inner flex items-center justify-center">
+                <div id="{{ $modalId }}-camera-view-wrap" class="relative rounded-2xl overflow-hidden bg-[#122A1E] aspect-[4/3] border-2 border-white shadow-inner flex items-center justify-center">
                     <video id="{{ $modalId }}-camera-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
                     <canvas id="{{ $modalId }}-camera-canvas" class="hidden"></canvas>
 
@@ -103,7 +103,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2">
+                <div id="{{ $modalId }}-camera-controls" class="flex items-center justify-between gap-2">
                     <button type="button"
                             id="{{ $modalId }}-btn-switch"
                             class="clay-pill px-3.5 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
@@ -125,10 +125,33 @@
                 </div>
 
                 <input type="file" id="{{ $modalId }}-camera-fallback" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-only">
-                <div id="{{ $modalId }}-fallback-wrap" class="hidden text-center">
-                    <label for="{{ $modalId }}-camera-fallback" class="clay-pill px-4 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
-                        <span>Buka Kamera Bawaan Perangkat</span>
-                    </label>
+                <div id="{{ $modalId }}-fallback-wrap" class="hidden clay-upload-dropzone p-6 text-center space-y-3">
+                    <div class="clay-pill w-12 h-12 mx-auto flex items-center justify-center text-[#1B4332]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-[#122A1E]">Ambil Foto dengan Kamera HP</p>
+                        <p id="{{ $modalId }}-fallback-desc" class="text-xs text-[#52645B] mt-1 leading-relaxed">
+                            Ketuk tombol hijau di bawah untuk langsung memotret.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button"
+                                id="{{ $modalId }}-btn-retry"
+                                class="hidden clay-pill px-4 py-2 text-xs font-bold text-[#1B4332] cursor-pointer">
+                            Coba Lagi
+                        </button>
+                        <label for="{{ $modalId }}-camera-fallback" class="clay-btn-green px-5 py-2.5 text-xs font-bold text-white inline-flex items-center gap-2 cursor-pointer shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Buka Kamera HP</span>
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -170,6 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const panelStorage = document.getElementById(@json($modalId . '-panel-storage'));
     const panelCamera = document.getElementById(@json($modalId . '-panel-camera'));
     const dropzone = document.getElementById(@json($modalId . '-dropzone'));
+    const cameraViewWrap = document.getElementById(@json($modalId . '-camera-view-wrap'));
+    const cameraLiveActions = document.getElementById(@json($modalId . '-live-actions'));
     const cameraVideo = document.getElementById(@json($modalId . '-camera-video'));
     const cameraCanvas = document.getElementById(@json($modalId . '-camera-canvas'));
     const cameraPlaceholder = document.getElementById(@json($modalId . '-camera-placeholder'));
@@ -177,6 +202,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const switchBtn = document.getElementById(@json($modalId . '-btn-switch'));
     const captureBtn = document.getElementById(@json($modalId . '-btn-capture'));
     const fallbackWrap = document.getElementById(@json($modalId . '-fallback-wrap'));
+    const fallbackDesc = document.getElementById(@json($modalId . '-fallback-desc'));
+    const retryBtn = document.getElementById(@json($modalId . '-btn-retry'));
     const fallbackInput = document.getElementById(@json($modalId . '-camera-fallback'));
     const modalError = document.getElementById(@json($modalId . '-error'));
     const hapusBtn = document.getElementById(@json($modalId . '-btn-hapus'));
@@ -225,15 +252,36 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cameraPlaceholder) cameraPlaceholder.classList.remove('hidden');
     };
 
+    const cameraViewWrap = document.getElementById(@json($modalId . '-camera-view-wrap'));
+    const cameraControls = document.getElementById(@json($modalId . '-camera-controls'));
+    const fallbackDesc = document.getElementById(@json($modalId . '-fallback-desc'));
+    const retryBtn = document.getElementById(@json($modalId . '-btn-retry'));
+
+    const showCameraFallback = (desc, allowRetry) => {
+        if (cameraViewWrap) cameraViewWrap.classList.add('hidden');
+        if (cameraControls) {
+            cameraControls.classList.add('hidden');
+            cameraControls.classList.remove('flex');
+        }
+        if (fallbackWrap) fallbackWrap.classList.remove('hidden');
+        if (fallbackDesc && desc) fallbackDesc.textContent = desc;
+        if (retryBtn) retryBtn.classList.toggle('hidden', !allowRetry);
+    };
+
     const startCamera = async () => {
         stopCamera();
         if (fallbackWrap) fallbackWrap.classList.add('hidden');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        if (cameraViewWrap) cameraViewWrap.classList.remove('hidden');
+        if (cameraControls) {
+            cameraControls.classList.remove('hidden');
+            cameraControls.classList.add('flex');
+        }
         if (captureBtn) captureBtn.disabled = true;
         if (cameraStatus) cameraStatus.textContent = 'Mengaktifkan kamera perangkat...';
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            if (cameraStatus) cameraStatus.textContent = 'Browser ini tidak mendukung akses kamera langsung.';
-            if (fallbackWrap) fallbackWrap.classList.remove('hidden');
+            showCameraFallback('Ketuk tombol hijau di bawah untuk langsung memotret dari kamera HP Anda.', false);
             return;
         }
 
@@ -250,10 +298,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cameraPlaceholder) cameraPlaceholder.classList.add('hidden');
             if (captureBtn) captureBtn.disabled = false;
         } catch (_) {
-            if (cameraStatus) cameraStatus.textContent = 'Izin kamera ditolak atau kamera tidak ditemukan.';
-            if (fallbackWrap) fallbackWrap.classList.remove('hidden');
+            showCameraFallback('Izin kamera belum aktif. Anda bisa ketuk "Coba Lagi" atau langsung pakai kamera HP.', true);
         }
     };
+
+    if (retryBtn) retryBtn.addEventListener('click', startCamera);
 
     const switchTab = (mode) => {
         showError('');

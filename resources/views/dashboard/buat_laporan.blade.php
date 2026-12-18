@@ -1877,6 +1877,14 @@
         };
 
         window.useCurrentGpsForReport = function () {
+            if (!window.isSecureContext) {
+                if (statusEl) {
+                    statusEl.textContent = 'GPS butuh HTTPS/localhost (browser memblokir GPS di HTTP LAN). Tandai titik manual di peta di bawah.';
+                    statusEl.className = 'text-[11px] font-semibold text-[#B45309]';
+                }
+                window.toggleMapPicker(true);
+                return;
+            }
             if (!navigator.geolocation) {
                 alert('Perangkat atau browser Anda tidak mendukung pelacakan GPS.');
                 return;
@@ -1907,9 +1915,11 @@
                             .catch(() => {});
                     }
                 },
-                function () {
+                function (err) {
                     if (statusEl) {
-                        statusEl.textContent = 'Izin GPS ditolak — Anda bisa menandai titik manual di peta.';
+                        statusEl.textContent = err && err.code === 1
+                            ? 'Izin GPS ditolak — izinkan lokasi lewat ikon pengaturan situs di address bar, atau tandai manual di peta.'
+                            : 'Sinyal GPS belum didapat — Anda bisa menandai titik manual di peta.';
                         statusEl.className = 'text-[11px] font-semibold text-[#B45309]';
                     }
                     window.toggleMapPicker(true);

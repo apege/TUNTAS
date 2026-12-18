@@ -108,13 +108,7 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <h3 class="font-extrabold text-xs text-[#122A1E] leading-snug">Pusat Bantuan</h3>
-                        <p class="text-[10px] text-[#4A6054] mt-0.5 leading-tight">Alur pelaporan dan penanganan.</p>
-                        <a href="{{ route('warga.dashboard') }}#panduan" class="inline-flex items-center gap-1 text-[10px] font-bold text-[#1B4332] mt-1.5 hover:underline">
-                            <span>Pelajari panduan</span>
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
-                        </a>
+                        <p class="text-[10px] text-[#4A6054] mt-0.5 leading-tight">Hubungi pengurus RT/RW jika butuh bantuan pelaporan.</p>
                     </div>
                 </div>
             </div>
@@ -327,9 +321,6 @@
                                 <a href="{{ route('warga.profil.index') }}" class="block px-2.5 py-2 text-xs font-bold {{ request()->routeIs('warga.profil.*') ? 'bg-[#E8F1EC] text-[#1B4332]' : 'text-[#30483C] hover:bg-[#EAE5DC]' }} rounded-xl transition-colors">
                                     Pengaturan Profil
                                 </a>
-                                <a href="{{ route('warga.dashboard') }}#panduan" class="block px-2.5 py-2 text-xs font-bold text-[#30483C] hover:bg-[#EAE5DC] rounded-xl transition-colors">
-                                    Panduan Penggunaan
-                                </a>
                             </div>
                             <div class="pt-1.5 border-t border-[#E3DDD1]">
                                 <form action="{{ route('logout') }}" method="POST">
@@ -433,29 +424,15 @@
                     </div>
                 </a>
 
-                <a href="{{ route('warga.dashboard') }}#panduan"
-                   onclick="toggleMobileMoreSheet(false)"
-                   class="clay-item-card p-3 flex items-center gap-2.5">
-                    <div class="clay-icon-amber w-9 h-9 flex items-center justify-center text-[#B45309] shrink-0">
-                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Panduan</span>
-                        <span class="block text-[10px] text-[#60776C] truncate">Alur penanganan</span>
-                    </div>
-                </a>
-
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                <form action="{{ route('logout') }}" method="POST" class="m-0 col-span-2">
                     @csrf
-                    <button type="submit" class="clay-item-card w-full p-3 flex items-center gap-2.5 text-left">
+                    <button type="submit" class="clay-item-card w-full p-3 flex items-center justify-center gap-2.5 text-center">
                         <div class="w-9 h-9 rounded-[14px] bg-gradient-to-br from-[#FFF5F5] to-[#FEE2E2] border border-white/80 shadow-xs flex items-center justify-center text-[#B91C1C] shrink-0">
                             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
                         </div>
-                        <div class="min-w-0">
+                        <div class="text-left min-w-0">
                             <span class="block text-xs font-extrabold text-[#9E2A2B] truncate">Keluar</span>
                             <span class="block text-[10px] text-[#7F5A5A] truncate">Tutup sesi</span>
                         </div>

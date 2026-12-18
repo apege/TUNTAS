@@ -84,48 +84,10 @@
                 </div>
             </div>
 
-            <!-- Panel 2: Ambil Kamera -->
+            <!-- Panel 2: Ambil Kamera (Langsung Kamera Perangkat) -->
             <div id="{{ $modalId }}-panel-camera" class="hidden space-y-3">
-                <div id="{{ $modalId }}-camera-view-wrap" class="relative rounded-2xl overflow-hidden bg-[#122A1E] aspect-[4/3] border-2 border-white shadow-inner flex items-center justify-center">
-                    <video id="{{ $modalId }}-camera-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1] hidden"></video>
-                    <canvas id="{{ $modalId }}-camera-canvas" class="hidden"></canvas>
-
-                    <div id="{{ $modalId }}-camera-placeholder" class="px-5 text-center text-[#D8F3DC] space-y-2">
-                        <div class="w-11 h-11 mx-auto rounded-2xl bg-white/10 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <p id="{{ $modalId }}-camera-status" class="text-xs font-semibold leading-relaxed">
-                            Mengaktifkan kamera perangkat...
-                        </p>
-                    </div>
-                </div>
-
-                <div id="{{ $modalId }}-camera-controls" class="flex items-center justify-between gap-2">
-                    <button type="button"
-                            id="{{ $modalId }}-btn-switch"
-                            class="clay-pill px-3.5 py-2 text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Balik Kamera</span>
-                    </button>
-
-                    <button type="button"
-                            id="{{ $modalId }}-btn-capture"
-                            class="clay-btn-green px-5 py-2 text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2" />
-                        </svg>
-                        <span>Ambil Foto</span>
-                    </button>
-                </div>
-
                 <input type="file" id="{{ $modalId }}-camera-fallback" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-only">
-                <div id="{{ $modalId }}-fallback-wrap" class="hidden clay-upload-dropzone p-6 text-center space-y-3">
+                <div id="{{ $modalId }}-fallback-wrap" class="clay-upload-dropzone p-7 text-center space-y-3">
                     <div class="clay-pill w-12 h-12 mx-auto flex items-center justify-center text-[#1B4332]">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -133,25 +95,23 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-extrabold text-[#122A1E]">Ambil Foto dengan Kamera HP</p>
-                        <p id="{{ $modalId }}-fallback-desc" class="text-xs text-[#52645B] mt-1 leading-relaxed">
-                            Ketuk tombol hijau di bawah untuk langsung memotret.
+                        <p class="text-sm font-extrabold text-[#122A1E]">Ambil Foto dengan Kamera</p>
+                        <p class="text-[11px] text-[#52645B] mt-1 leading-relaxed">
+                            Ketuk tombol di bawah untuk langsung membuka kamera perangkat Anda.
                         </p>
                     </div>
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <button type="button"
-                                id="{{ $modalId }}-btn-retry"
-                                class="hidden clay-pill px-4 py-2 text-xs font-bold text-[#1B4332] cursor-pointer">
-                            Coba Lagi
-                        </button>
+                    <div class="pt-1">
                         <label for="{{ $modalId }}-camera-fallback" class="clay-btn-green px-5 py-2.5 text-xs font-bold text-white inline-flex items-center gap-2 cursor-pointer shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span>Buka Kamera HP</span>
+                            <span>Buka Kamera Perangkat</span>
                         </label>
                     </div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/70 border border-[#DFDAD0] text-[10px] font-semibold text-[#60776C]">
+                        JPG, PNG, atau WebP • Maksimal 2 MB
+                    </span>
                 </div>
             </div>
 
@@ -193,23 +153,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const panelStorage = document.getElementById(@json($modalId . '-panel-storage'));
     const panelCamera = document.getElementById(@json($modalId . '-panel-camera'));
     const dropzone = document.getElementById(@json($modalId . '-dropzone'));
-    const cameraViewWrap = document.getElementById(@json($modalId . '-camera-view-wrap'));
-    const cameraLiveActions = document.getElementById(@json($modalId . '-live-actions'));
-    const cameraVideo = document.getElementById(@json($modalId . '-camera-video'));
-    const cameraCanvas = document.getElementById(@json($modalId . '-camera-canvas'));
-    const cameraPlaceholder = document.getElementById(@json($modalId . '-camera-placeholder'));
-    const cameraStatus = document.getElementById(@json($modalId . '-camera-status'));
-    const switchBtn = document.getElementById(@json($modalId . '-btn-switch'));
-    const captureBtn = document.getElementById(@json($modalId . '-btn-capture'));
-    const fallbackWrap = document.getElementById(@json($modalId . '-fallback-wrap'));
-    const fallbackDesc = document.getElementById(@json($modalId . '-fallback-desc'));
-    const retryBtn = document.getElementById(@json($modalId . '-btn-retry'));
     const fallbackInput = document.getElementById(@json($modalId . '-camera-fallback'));
     const modalError = document.getElementById(@json($modalId . '-error'));
     const hapusBtn = document.getElementById(@json($modalId . '-btn-hapus'));
 
-    let cameraStream = null;
-    let currentFacingMode = 'user';
     let tempObjectUrl = null;
 
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -240,71 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return '';
     };
 
-    const stopCamera = () => {
-        if (cameraStream) {
-            cameraStream.getTracks().forEach((t) => t.stop());
-            cameraStream = null;
-        }
-        if (cameraVideo) {
-            cameraVideo.srcObject = null;
-            cameraVideo.classList.add('hidden');
-        }
-        if (cameraPlaceholder) cameraPlaceholder.classList.remove('hidden');
-    };
-
-    const cameraViewWrap = document.getElementById(@json($modalId . '-camera-view-wrap'));
-    const cameraControls = document.getElementById(@json($modalId . '-camera-controls'));
-    const fallbackDesc = document.getElementById(@json($modalId . '-fallback-desc'));
-    const retryBtn = document.getElementById(@json($modalId . '-btn-retry'));
-
-    const showCameraFallback = (desc, allowRetry) => {
-        if (cameraViewWrap) cameraViewWrap.classList.add('hidden');
-        if (cameraControls) {
-            cameraControls.classList.add('hidden');
-            cameraControls.classList.remove('flex');
-        }
-        if (fallbackWrap) fallbackWrap.classList.remove('hidden');
-        if (fallbackDesc && desc) fallbackDesc.textContent = desc;
-        if (retryBtn) retryBtn.classList.toggle('hidden', !allowRetry);
-    };
-
-    const startCamera = async () => {
-        stopCamera();
-        if (fallbackWrap) fallbackWrap.classList.add('hidden');
-        if (retryBtn) retryBtn.classList.add('hidden');
-        if (cameraViewWrap) cameraViewWrap.classList.remove('hidden');
-        if (cameraControls) {
-            cameraControls.classList.remove('hidden');
-            cameraControls.classList.add('flex');
-        }
-        if (captureBtn) captureBtn.disabled = true;
-        if (cameraStatus) cameraStatus.textContent = 'Mengaktifkan kamera perangkat...';
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showCameraFallback('Ketuk tombol hijau di bawah untuk langsung memotret dari kamera HP Anda.', false);
-            return;
-        }
-
-        try {
-            cameraStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: currentFacingMode },
-                audio: false,
-            });
-            if (cameraVideo) {
-                cameraVideo.srcObject = cameraStream;
-                cameraVideo.classList.toggle('scale-x-[-1]', currentFacingMode === 'user');
-                cameraVideo.classList.remove('hidden');
-            }
-            if (cameraPlaceholder) cameraPlaceholder.classList.add('hidden');
-            if (captureBtn) captureBtn.disabled = false;
-        } catch (_) {
-            showCameraFallback('Izin kamera belum aktif. Anda bisa ketuk "Coba Lagi" atau langsung pakai kamera HP.', true);
-        }
-    };
-
-    if (retryBtn) retryBtn.addEventListener('click', startCamera);
-
-    const switchTab = (mode) => {
+    const switchTab = (mode, triggerCameraPicker = false) => {
         showError('');
         const isCam = mode === 'camera';
         if (panelStorage) panelStorage.classList.toggle('hidden', isCam);
@@ -313,15 +196,12 @@ document.addEventListener('DOMContentLoaded', () => {
             tabStorage.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCam ? 'text-[#44594D] hover:text-[#122A1E]' : 'clay-nav-active shadow-xs');
             tabCamera.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCam ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]');
         }
-        if (isCam) {
-            startCamera();
-        } else {
-            stopCamera();
+        if (isCam && triggerCameraPicker && fallbackInput) {
+            fallbackInput.click();
         }
     };
 
     const closeModal = () => {
-        stopCamera();
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.classList.remove('overflow-hidden');
@@ -397,8 +277,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
 
-    if (tabStorage) tabStorage.addEventListener('click', () => switchTab('storage'));
-    if (tabCamera) tabCamera.addEventListener('click', () => switchTab('camera'));
+    if (tabStorage) tabStorage.addEventListener('click', () => switchTab('storage', false));
+    if (tabCamera) tabCamera.addEventListener('click', () => switchTab('camera', true));
 
     if (fotoInput) {
         fotoInput.addEventListener('change', () => {
@@ -444,38 +324,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dropzone.addEventListener('drop', (event) => {
             const files = event.dataTransfer && event.dataTransfer.files;
             if (files && files.length > 0) applyFile(files[0]);
-        });
-    }
-
-    if (switchBtn) {
-        switchBtn.addEventListener('click', () => {
-            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
-            startCamera();
-        });
-    }
-
-    if (captureBtn) {
-        captureBtn.addEventListener('click', () => {
-            if (!cameraVideo || !cameraCanvas || !cameraStream) return;
-            const vw = cameraVideo.videoWidth || 640;
-            const vh = cameraVideo.videoHeight || 480;
-            cameraCanvas.width = vw;
-            cameraCanvas.height = vh;
-            const ctx = cameraCanvas.getContext('2d');
-            if (!ctx) return;
-            if (currentFacingMode === 'user') {
-                ctx.translate(vw, 0);
-                ctx.scale(-1, 1);
-            }
-            ctx.drawImage(cameraVideo, 0, 0, vw, vh);
-            cameraCanvas.toBlob((blob) => {
-                if (!blob) {
-                    showError('Gagal menangkap gambar dari kamera.');
-                    return;
-                }
-                const capturedFile = new File([blob], 'foto-profil-kamera.jpg', { type: 'image/jpeg' });
-                applyFile(capturedFile);
-            }, 'image/jpeg', 0.9);
         });
     }
 

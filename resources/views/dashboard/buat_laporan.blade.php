@@ -336,7 +336,11 @@
                                 <button type="button"
                                         onclick="useCurrentGpsForReport()"
                                         class="clay-pill px-3 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1B4332] cursor-pointer">
-                                    <span>📍 Pakai GPS Saya</span>
+                                    <svg class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z" />
+                                        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                                    </svg>
+                                    <span>Pakai GPS Saya</span>
                                 </button>
                                 <button type="button"
                                         onclick="toggleMapPicker()"

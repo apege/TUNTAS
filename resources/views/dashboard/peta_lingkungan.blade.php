@@ -1,7 +1,7 @@
-@extends('layouts.warga')
+@extends(Auth::user()?->peran === 'petugas' ? 'layouts.petugas' : 'layouts.warga')
 
 @section('header-title', 'Peta Lingkungan')
-@section('search-action', route('warga.peta.index'))
+@section('search-action', Auth::user()?->peran === 'petugas' ? route('petugas.peta.index') : route('warga.peta.index'))
 
 @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -13,7 +13,7 @@
     </style>
 @endpush
 
-@section('warga-content')
+@section(Auth::user()?->peran === 'petugas' ? 'petugas-content' : 'warga-content')
 @php
     $selectedKatObj = $activeKategori !== 'semua' ? $kategoris->firstWhere('id', $activeKategori) : null;
     $activeKategoriLabel = $selectedKatObj?->short_name ?? 'Semua Kategori';
@@ -673,8 +673,8 @@
                 document.getElementById('selected-pin-lokasi').textContent = marker.lokasi_detail + (marker.blok ? ' • ' + marker.blok : '');
                 document.getElementById('selected-pin-waktu').textContent = marker.waktu || '';
                 document.getElementById('selected-pin-gps-badge').textContent = marker.has_exact_gps
-                    ? '📍 Koordinat GPS Akurat'
-                    : '📍 Perkiraan Area RT ' + (marker.rt_nomor || '');
+                    ? 'Koordinat GPS Akurat'
+                    : 'Perkiraan Area RT ' + (marker.rt_nomor || '');
 
                 const statusEl = document.getElementById('selected-pin-status');
                 if (statusEl && marker.status_badge) {

@@ -5,10 +5,26 @@
 
 @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
     <style>
         .tuntas-pin-wrapper {
             background: transparent;
             border: none;
+        }
+        .tuntas-cluster-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            background: linear-gradient(145deg, #2D6A4F, #1B4332);
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #fff;
+            box-shadow: 0 6px 14px rgba(27, 67, 50, 0.35);
         }
     </style>
 @endpush
@@ -23,7 +39,6 @@
         'menunggu' => 'Menunggu Verifikasi',
         'diproses' => 'Sedang Ditangani',
         'konfirmasi' => 'Menunggu Konfirmasi',
-        'selesai' => 'Selesai',
     ];
     $activeStatusLabel = $statusLabels[$activeStatus] ?? 'Semua Status';
 
@@ -179,7 +194,7 @@
 
                     <!-- Floating Selected Marker Card -->
                     <div id="map-selected-card"
-                         class="hidden absolute top-3 left-3 right-14 sm:right-auto sm:w-80 z-[500] clay-dropdown-panel p-3.5 space-y-2">
+                         class="hidden absolute top-14 left-3 right-3 sm:top-3 sm:right-auto sm:w-80 z-[500] clay-dropdown-panel p-3.5 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span id="selected-pin-kode" class="text-[10px] font-black font-mono text-[#1E3A2B] bg-[#EFECE5] px-2 py-0.5 rounded-md"></span>
@@ -207,13 +222,13 @@
                                href="https://www.google.com/maps"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1">
+                               class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                 <span>Google Maps</span>
                                 <span aria-hidden="true">↗</span>
                             </a>
                             <button type="button"
                                     id="selected-pin-detail-btn"
-                                    class="clay-btn-green px-3.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
+                                    class="clay-btn-green px-3.5 py-1.5 text-[11px] font-bold text-white cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                 Detail &amp; Linimasa →
                             </button>
                         </div>
@@ -425,6 +440,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script>
     (function () {
         const markersList = @json($mapMarkers ?? []);
@@ -435,6 +451,7 @@
         const markerMap = {};
         const leafletMarkers = {};
         let userGpsMarker = null;
+        let clusterGroup = null;
 
         markersList.forEach(function (m) {
             markerMap[m.id] = m;
@@ -520,6 +537,20 @@
             });
 
             boundsGroup = L.featureGroup().addTo(map);
+            clusterGroup = (typeof L.markerClusterGroup === 'function')
+                ? L.markerClusterGroup({
+                    maxClusterRadius: 42,
+                    showCoverageOnHover: false,
+                    spiderfyOnMaxZoom: true,
+                    iconCreateFunction: function (cluster) {
+                        return L.divIcon({
+                            html: '<div class="tuntas-cluster-badge">' + cluster.getChildCount() + '</div>',
+                            className: 'tuntas-pin-wrapper',
+                            iconSize: [38, 38]
+                        });
+                    }
+                }).addTo(boundsGroup)
+                : boundsGroup;
 
             markersList.forEach(function (marker) {
                 const icon = L.divIcon({
@@ -538,7 +569,7 @@
                         window.selectMapMarker(marker.id);
                     });
 
-                lMarker.addTo(boundsGroup);
+                lMarker.addTo(clusterGroup);
                 leafletMarkers[marker.id] = lMarker;
 
                 if (isTitikRawanMode) {
@@ -642,7 +673,13 @@
             if (!marker) return;
 
             if (map && leafletMarkers[markerId]) {
-                map.flyTo([marker.lat, marker.lng], Math.max(map.getZoom(), 18), { duration: 0.5 });
+                if (typeof clusterGroup !== 'undefined' && typeof clusterGroup.zoomToShowLayer === 'function') {
+                    clusterGroup.zoomToShowLayer(leafletMarkers[markerId], function () {
+                        map.flyTo([marker.lat, marker.lng], Math.max(map.getZoom(), 18), { duration: 0.5 });
+                    });
+                } else {
+                    map.flyTo([marker.lat, marker.lng], Math.max(map.getZoom(), 18), { duration: 0.5 });
+                }
             }
 
             Object.keys(leafletMarkers).forEach(function (id) {

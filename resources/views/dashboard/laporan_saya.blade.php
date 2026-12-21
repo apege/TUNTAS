@@ -384,40 +384,43 @@
      INTERACTIVE DETAIL & TIMELINE MODAL (CLAYMORPHISM)
      ========================================================================= -->
 <div id="report-detail-modal"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-[#122A1E]/45 backdrop-blur-xs"
+     class="fixed inset-0 z-[1200] hidden items-center justify-center p-4 sm:p-6 bg-[#122A1E]/45 backdrop-blur-xs"
      role="dialog"
      aria-modal="true"
      aria-labelledby="modal-report-title"
      onclick="closeReportDetail(event)">
-    <div class="clay-card-content w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+    <div class="clay-card-content w-full max-w-2xl max-h-[85dvh] sm:max-h-[88vh] flex flex-col overflow-hidden"
          onclick="event.stopPropagation()">
         
         <!-- Modal Header -->
-        <div class="p-5 sm:p-6 pb-4 border-b border-[#E3DDD1] flex items-start justify-between gap-4 shrink-0">
+        <div class="px-4 py-3.5 sm:p-6 sm:pb-4 border-b border-[#E3DDD1] flex items-start justify-between gap-3 shrink-0">
             <div class="min-w-0 space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span id="modal-report-kode" class="text-[11px] font-black font-mono text-[#1E3A2B] bg-[#EFECE5] px-2.5 py-0.5 rounded-lg"></span>
-                    <span id="modal-report-kategori" class="text-[11px] font-bold text-[#30483C] bg-white px-2.5 py-0.5 rounded-full border border-[#E3DDD1]"></span>
-                    <span id="modal-report-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span id="modal-report-kode" class="text-[10px] sm:text-[11px] font-black font-mono text-[#1E3A2B] bg-[#EFECE5] px-2 py-0.5 rounded-lg"></span>
+                    <span id="modal-report-status" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold"></span>
                 </div>
-                <h3 id="modal-report-title" class="text-base sm:text-xl font-black text-[#122A1E] leading-snug"></h3>
-                <p id="modal-report-date" class="text-[11px] text-[#60776C] font-medium"></p>
+                <h3 id="modal-report-title" class="text-[15px] sm:text-xl font-black text-[#122A1E] leading-snug"></h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#60776C] font-medium">
+                    <span id="modal-report-kategori" class="font-bold text-[#1B4332]"></span>
+                    <span aria-hidden="true">•</span>
+                    <span id="modal-report-date"></span>
+                </div>
             </div>
 
             <button type="button"
                     onclick="closeReportDetail()"
-                    class="clay-pill w-9 h-9 flex items-center justify-center text-[#52665B] hover:text-[#122A1E] shrink-0 cursor-pointer"
+                    class="clay-pill w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm text-[#52665B] hover:text-[#122A1E] shrink-0 cursor-pointer"
                     aria-label="Tutup detail laporan">
                 ✕
             </button>
         </div>
 
         <!-- Modal Scrollable Body -->
-        <div class="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 flex-1">
+        <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 sm:space-y-5 flex-1 min-h-0">
             
             <!-- Meta Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="clay-sunken-note p-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="clay-sunken-note p-3 col-span-2 sm:col-span-1">
                     <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Lokasi</span>
                     <span id="modal-report-lokasi" class="block text-xs font-bold text-[#142D21] mt-0.5"></span>
                     <span id="modal-report-blok" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-[#D8ECE0] text-[#1B4332] text-[10px] font-bold"></span>

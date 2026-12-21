@@ -194,7 +194,7 @@
 
                     <!-- Floating Selected Marker Card -->
                     <div id="map-selected-card"
-                         class="hidden absolute top-14 left-3 right-3 sm:top-3 sm:right-auto sm:w-80 z-[500] clay-dropdown-panel p-3.5 space-y-2">
+                         class="hidden absolute top-14 left-3 right-3 sm:top-3 sm:right-auto sm:w-80 z-[500] clay-dropdown-panel p-3 sm:p-3.5 space-y-2 overflow-hidden">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span id="selected-pin-kode" class="text-[10px] font-black font-mono text-[#1E3A2B] bg-[#EFECE5] px-2 py-0.5 rounded-md"></span>
@@ -217,18 +217,18 @@
                             <span id="selected-pin-waktu" class="font-medium text-[#6A7F73]"></span>
                         </div>
 
-                        <div class="pt-1.5 border-t border-[#E3DDD1] flex items-center justify-between gap-2">
+                        <div class="pt-1.5 border-t border-[#E3DDD1] grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2">
                             <a id="selected-pin-gmaps-link"
                                href="https://www.google.com/maps"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="clay-pill px-3 py-1.5 text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                               class="clay-pill w-full sm:w-auto justify-center px-2.5 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#1B4332] inline-flex items-center gap-1 whitespace-nowrap">
                                 <span>Google Maps</span>
                                 <span aria-hidden="true">↗</span>
                             </a>
                             <button type="button"
                                     id="selected-pin-detail-btn"
-                                    class="clay-btn-green px-3.5 py-1.5 text-[11px] font-bold text-white cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                                    class="clay-btn-green w-full sm:w-auto justify-center px-2.5 sm:px-3.5 py-1.5 text-[10.5px] sm:text-[11px] font-bold text-white cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
                                 Detail &amp; Linimasa →
                             </button>
                         </div>

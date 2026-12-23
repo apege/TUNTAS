@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 230" width="840" height="230" role="img" aria-label="TUNTAS - Sistem Manajemen Pelaporan Lingkungan RT/RW">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1F15" />
+      <stop offset="55%" stop-color="#123021" />
+      <stop offset="100%" stop-color="#0A1B12" />
+    </linearGradient>
+
+    <radialGradient id="greenAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#22C55E" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A3E635" />
+      <stop offset="50%" stop-color="#22C55E" />
+      <stop offset="100%" stop-color="#15803D" />
+    </linearGradient>
+
+    <linearGradient id="leafDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16A34A" />
+      <stop offset="100%" stop-color="#0D5C2E" />
+    </linearGradient>
+
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ECFDF5" />
+      <stop offset="55%" stop-color="#BBF7D0" />
+      <stop offset="100%" stop-color="#86EFAC" />
+    </linearGradient>
+
+    <filter id="glowPulse" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="blur">
+        <animate attributeName="stdDeviation" values="5;11;5" dur="2.8s" repeatCount="indefinite" />
+      </feGaussianBlur>
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Main Card -->
+  <rect x="6" y="6" width="828" height="218" rx="28" fill="url(#cardBg)" stroke="#2D6A4F" stroke-width="2" />
+  <rect x="12" y="12" width="816" height="206" rx="23" fill="none" stroke="#4ADE80" stroke-opacity="0.18" stroke-width="1" />
+
+  <!-- Subtle Animated Grid Glow Accent -->
+  <circle cx="760" cy="48" r="72" fill="url(#greenAura)" opacity="0.28">
+    <animate attributeName="opacity" values="0.18;0.38;0.18" dur="4s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Pulsing Green Glow Behind Logo -->
+  <circle cx="156" cy="115" r="82" fill="url(#greenAura)">
+    <animate attributeName="r" values="72;92;72" dur="2.8s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.45;0.95;0.45" dur="2.8s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Glowing Ring -->
+  <circle cx="156" cy="115" r="64" fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-opacity="0.35">
+    <animate attributeName="r" values="60;72;60" dur="2.8s" repeatCount="indefinite" />
+    <animate attributeName="stroke-opacity" values="0.5;0.1;0.5" dur="2.8s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- TUNTAS Vector Leaf & Checkmark Emblem -->
+  <g transform="translate(88, 48)" filter="url(#glowPulse)">
+    <!-- Top-left accent dashes -->
+    <rect x="14" y="10" width="14" height="6" rx="3" transform="rotate(35 21 13)" fill="#84CC16" />
+    <rect x="30" y="2" width="14" height="6" rx="3" transform="rotate(75 37 5)" fill="#84CC16" />
+
+    <!-- Main Leaf -->
+    <path d="M18 104 C10 64, 34 38, 72 30 C98 25, 118 15, 128 4 C136 40, 124 84, 88 104 C62 118, 36 108, 18 104 Z" fill="url(#leafGrad)" />
+    <path d="M18 104 C28 70, 56 50, 92 40 C112 34, 124 22, 128 4 C134 42, 120 82, 86 100 C60 112, 34 104, 18 104 Z" fill="url(#leafDarkGrad)" opacity="0.55" />
+
+    <!-- White Checkmark -->
+    <path d="M44 70 L62 88 L102 44" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Companion Small Leaf -->
+    <path d="M108 108 C122 92, 124 68, 152 60 C152 84, 138 104, 108 108 Z" fill="url(#leafGrad)" />
+  </g>
+
+  <!-- Brand Typography -->
+  <g transform="translate(262, 92)">
+    <text x="0" y="0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="54" font-weight="900" letter-spacing="3" fill="url(#textGrad)" filter="url(#glowPulse)">
+      TUNTAS
+    </text>
+    <text x="2" y="34" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#A7F3D0" opacity="0.95">
+      Sistem Pelaporan &amp; Penanganan Masalah Lingkungan RT/RW
+    </text>
+
+    <!-- Status / Tech Badges -->
+    <g transform="translate(0, 54)">
+      <rect x="0" y="0" width="118" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <circle cx="15" cy="14" r="4" fill="#4ADE80">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite" />
+      </circle>
+      <text x="26" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Laravel 13</text>
+
+      <rect x="128" y="0" width="106" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <text x="145" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">MySQL Ready</text>
+
+      <rect x="244" y="0" width="136" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <text x="260" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Multi-Role Flow</text>
+    </g>
+  </g>
+</svg>

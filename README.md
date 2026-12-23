@@ -1,6 +1,12 @@
-# TUNTAS — Sistem Manajemen Pelaporan & Penanganan Masalah Lingkungan RT/RW
+<p align="center">
+  <img src="public/images/tuntas-readme-hero.svg" alt="TUNTAS — Sistem Manajemen Pelaporan & Penanganan Masalah Lingkungan RT/RW" width="100%">
+</p>
 
-**TUNTAS** adalah platform web terpadu untuk pelaporan masalah lingkungan warga, verifikasi berjenjang (RT & RW), pengelompokan kasus, penugasan multi-petugas lapangan, pemantauan peta lingkungan interaktif, hingga konfirmasi penyelesaian oleh warga.
+<h1 align="center">TUNTAS — Lingkungan Lebih Baik</h1>
+
+<p align="center">
+  Platform web terpadu untuk pelaporan masalah lingkungan warga, verifikasi berjenjang (RT &amp; RW), pengelompokan kasus, penugasan multi-petugas lapangan, pemantauan peta interaktif, hingga konfirmasi penyelesaian oleh warga.
+</p>
 
 ---
 
@@ -9,20 +15,19 @@
 | Peran | Kemampuan Utama |
 | --- | --- |
 | **Warga** | Mengajukan laporan (lokasi GPS/peta, kategori, foto bukti), memantau linimasa progres, melihat peta lingkungan, membaca pengumuman, dan mengonfirmasi penyelesaian laporan. |
-| **Admin RT** | Memverifikasi laporan masuk tingkat RT, mengelola kasus & menugaskan satu atau banyak petugas lapangan, melihat rekomendasi pengelompokan laporan, mengelola warga & petugas RT, serta menerbitkan pengumuman. |
-| **Admin RW** | Memantau dashboard & analitik lintas RT, mendeteksi pola berulang, mengelola direktori RT, memverifikasi laporan & kasus lintas RT, serta mengelola warga dan petugas tingkat RW. |
-| **Petugas Lapangan** | Menerima penugasan, melihat titik lokasi pada peta/rute Google Maps, melaporkan progres & foto bukti penanganan lapangan, serta melihat riwayat pekerjaan. |
+| **Admin RT** | Memverifikasi laporan masuk tingkat RT, mengelola kasus &amp; menugaskan satu atau banyak petugas lapangan, melihat rekomendasi pengelompokan laporan, mengelola warga &amp; petugas RT, serta menerbitkan pengumuman. |
+| **Admin RW** | Memantau dashboard &amp; analitik lintas RT, mendeteksi pola berulang, mengelola direktori RT, memverifikasi laporan &amp; kasus lintas RT, serta mengelola warga dan petugas tingkat RW. |
+| **Petugas Lapangan** | Menerima penugasan, melihat titik lokasi pada peta/rute Google Maps, melaporkan progres &amp; foto bukti penanganan lapangan, serta melihat riwayat pekerjaan. |
 
 ---
 
 ## Prasyarat Sistem
 
 Pastikan perangkat sudah terpasang:
-- **PHP >= 8.3** (dengan ekstensi `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `gd`/`exif`)
+- **PHP >= 8.3** (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`/`exif`)
+- **MySQL / MariaDB** (misalnya via Laragon, XAMPP, atau MySQL Server)
 - **Composer**
-- **Node.js & npm**
-
-> Aplikasi ini secara default menggunakan **SQLite** (`.env.example`), sehingga tidak memerlukan konfigurasi MySQL/PostgreSQL tambahan untuk langsung dijalankan.
+- **Node.js &amp; npm**
 
 ---
 
@@ -42,7 +47,7 @@ composer install
 npm install
 ```
 
-### 3. Siapkan File Environment & App Key
+### 3. Siapkan File `.env`, App Key & Konfigurasi MySQL
 **Linux / macOS / Git Bash:**
 ```bash
 cp .env.example .env
@@ -55,17 +60,19 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-### 4. Siapkan Database SQLite, Migrasi, Data Awal & Storage Link
-**Linux / macOS / Git Bash:**
-```bash
-touch database/database.sqlite
-php artisan migrate --seed
-php artisan storage:link
+Buat database kosong di MySQL dengan nama `tuntas` (misal via phpMyAdmin, HeidiSQL, atau CLI `CREATE DATABASE tuntas;`), lalu ubah bagian database pada file `.env`:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tuntas
+DB_USERNAME=root
+DB_PASSWORD=
 ```
+*(Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` dengan konfigurasi MySQL di perangkat Anda.)*
 
-**Windows PowerShell:**
-```powershell
-New-Item -ItemType File -Path database/database.sqlite -Force | Out-Null
+### 4. Jalankan Migrasi, Data Awal (Seeder) & Storage Link
+```bash
 php artisan migrate --seed
 php artisan storage:link
 ```
@@ -104,7 +111,7 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung login meng
 
 ## Skenario Uji Coba End-to-End
 
-1. **Login sebagai Warga (`warga@tuntas.id`)** → Buka menu **Buat Laporan**, isi judul, pilih kategori & area, tandai titik di peta, lalu kirim laporan.
+1. **Login sebagai Warga (`warga@tuntas.id`)** → Buka menu **Buat Laporan**, isi judul, pilih kategori &amp; area, tandai titik di peta, lalu kirim laporan.
 2. **Login sebagai Admin RT (`admin.rt01@tuntas.id`)** → Buka **Laporan Masuk**, verifikasi laporan tersebut, lalu buat/hubungkan ke **Kasus** dan tugaskan satu atau beberapa **Petugas Lapangan**.
 3. **Login sebagai Petugas (`petugas@tuntas.id`)** → Buka **Tugas Saya**, klik **Terima** / buka detail tugas untuk melihat peta lokasi, lalu kirim pembaruan progres beserta **Foto Bukti**.
 4. **Kembali sebagai Admin RT / Admin RW** → Pada menu **Kelola Kasus**, ubah status kasus dari *Menunggu Konfirmasi* menjadi **Verifikasi Selesai**.

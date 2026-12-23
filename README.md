@@ -31,7 +31,7 @@ Pastikan perangkat sudah terpasang:
 
 ---
 
-## Instalasi Cepat (Untuk Uji Coba Juri)
+## Instalasi & Menjalankan Aplikasi
 
 Jalankan perintah berikut secara berurutan di terminal:
 

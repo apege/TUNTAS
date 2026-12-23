@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    html, body {
+        overflow-x: clip;
+    }
+</style>
 <div class="min-h-screen dashboard-canvas flex flex-col lg:flex-row antialiased relative selection:bg-[#245640] selection:text-white">
 
     <!-- =========================================================================
@@ -83,6 +88,22 @@
                     <span>Direktori RT</span>
                 </a>
 
+                <!-- Kelola Petugas -->
+                <a href="{{ route('admin-rw.petugas.index') }}" class="{{ request()->routeIs('admin-rw.petugas.*') ? 'clay-nav-active' : 'neu-nav-item' }} px-3.5 py-2 xl:px-4 xl:py-2.5 flex items-center gap-3 font-semibold text-xs xl:text-sm">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin-rw.petugas.*') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Kelola Petugas</span>
+                </a>
+
+                <!-- Kelola Warga -->
+                <a href="{{ route('admin-rw.warga.index') }}" class="{{ request()->routeIs('admin-rw.warga.*') ? 'clay-nav-active' : 'neu-nav-item' }} px-3.5 py-2 xl:px-4 xl:py-2.5 flex items-center gap-3 font-semibold text-xs xl:text-sm">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin-rw.warga.*') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span>Kelola Warga</span>
+                </a>
+
                 <!-- Peta Lingkungan -->
                 <a href="{{ route('admin-rw.peta.index') }}" class="{{ request()->routeIs('admin-rw.peta.*') ? 'clay-nav-active' : 'neu-nav-item' }} px-3.5 py-2 xl:px-4 xl:py-2.5 flex items-center gap-3 font-semibold text-xs xl:text-sm">
                     <svg class="w-4 h-4 {{ request()->routeIs('admin-rw.peta.*') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -97,6 +118,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                     <span>Analitik RW</span>
+                </a>
+
+                <!-- Pola Berulang -->
+                <a href="{{ route('admin-rw.pola.index') }}" class="{{ request()->routeIs('admin-rw.pola.*') ? 'clay-nav-active' : 'neu-nav-item' }} px-3.5 py-2 xl:px-4 xl:py-2.5 flex items-center gap-3 font-semibold text-xs xl:text-sm">
+                    <svg class="w-4 h-4 {{ request()->routeIs('admin-rw.pola.*') ? '' : 'text-[#52665B]' }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Pola Berulang</span>
                 </a>
 
                 <!-- Pengumuman -->
@@ -143,7 +172,7 @@
     <!-- =========================================================================
          MAIN VIEWPORT
          ========================================================================= -->
-    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 xl:p-8 pb-24 lg:pb-8 flex flex-col justify-between">
+    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 xl:p-8 pb-28 lg:pb-8 flex flex-col justify-between">
         <div>
             <!-- Flash Message Toast Notification -->
             @if (session('success'))
@@ -177,7 +206,7 @@
                         <span class="hidden lg:inline">Pengelolaan Lingkungan • RW {{ $rwNomor ?? '05' }} Kelurahan {{ $kelurahan ?? 'Sukamaju' }}</span>
                     </span>
                     <div class="flex items-center gap-2.5 mt-0.5">
-                        <h2 class="text-[22px] sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight leading-tight truncate">
+                        <h2 class="text-[22px] sm:text-2xl 2xl:text-3xl font-black text-[#122A1E] tracking-tight leading-tight truncate">
                             @yield('header-title', 'Dashboard RW')
                         </h2>
                         <!-- RW Pill Badge (Desktop inline) -->
@@ -190,93 +219,18 @@
                 </div>
 
                 <!-- Search Form -->
-                <form action="@yield('search-action', route('admin-rw.dashboard'))" method="GET" class="order-3 lg:order-2 relative w-full lg:w-52 xl:w-64 shrink-0 m-0">
-                    <div class="neu-search-input flex items-center px-3.5 py-2">
-                        <svg class="w-3.5 h-3.5 text-[#73877C] shrink-0 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input type="text"
-                               name="q"
-                               id="dashboard-search"
-                               value="{{ $search ?? '' }}"
-                               placeholder="@yield('search-placeholder', 'Cari kasus atau laporan...')"
-                               class="w-full bg-transparent border-0 p-0 text-xs text-[#122A1E] placeholder-[#798D82] focus:outline-none focus:ring-0">
-                        @if (!empty($search))
-                            <a href="@yield('search-action', route('admin-rw.dashboard'))" class="text-xs text-[#798D82] hover:text-[#122A1E] ml-1.5" title="Hapus pencarian">✕</a>
-                        @endif
-                    </div>
-                </form>
+                <x-header-search :action="trim($__env->yieldContent('search-action', route('admin-rw.dashboard')))"
+                                 :placeholder="trim($__env->yieldContent('search-placeholder', 'Cari kasus atau laporan...'))"
+                                 :search="$search ?? ''" />
 
                 <!-- Notification & Profile Actions -->
                 <div class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
-                    <!-- Notification Dropdown -->
-                    <div class="relative" id="notification-dropdown-container">
-                        <button type="button"
-                                id="notification-toggle-btn"
-                                onclick="toggleNotificationDropdown(event)"
-                                class="clay-pill w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#245640] relative shrink-0 transition-transform active:scale-95"
-                                title="Pemberitahuan"
-                                aria-label="Pemberitahuan"
-                                aria-expanded="false">
-                            <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                            <span id="notification-unread-dot" class="{{ ($unreadNotifikasiCount ?? 0) > 0 ? '' : 'hidden' }} absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#1B4332] ring-2 ring-white"></span>
-                        </button>
-
-                        <div id="notification-dropdown-menu"
-                             data-clay-dropdown
-                             data-clay-trigger="notification-toggle-btn"
-                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] clay-card-content p-3 sm:p-4 z-[1100] shadow-2xl border border-white/95 text-left">
-                            <div class="flex items-center justify-between pb-3 border-b border-[#E3DDD1]">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-sm font-black text-[#122A1E]">Pemberitahuan</h3>
-                                    <span id="notification-unread-badge" class="{{ ($unreadNotifikasiCount ?? 0) > 0 ? '' : 'hidden' }} px-2 py-0.5 rounded-full bg-[#1B4332] text-white text-[10px] font-black">
-                                        {{ $unreadNotifikasiCount ?? 0 }} baru
-                                    </span>
-                                </div>
-                                @if (($unreadNotifikasiCount ?? 0) > 0)
-                                    <button type="button"
-                                            id="btn-mark-all-read"
-                                            onclick="markAllNotificationsAsRead()"
-                                            class="text-[11px] font-bold text-[#245640] hover:text-[#122A1E] transition-colors">
-                                        Tandai semua dibaca
-                                    </button>
-                                @endif
-                            </div>
-
-                            <div id="notification-list" class="my-2 max-h-72 sm:max-h-80 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                                @forelse ($notifikasis ?? [] as $notif)
-                                    <div id="notif-item-{{ $notif->id }}"
-                                         onclick="markNotificationAsRead('{{ $notif->id }}')"
-                                         class="clay-item-card p-2.5 sm:p-3 flex items-start gap-2.5 cursor-pointer transition-all hover:-translate-y-0.5 {{ $notif->isUnread() ? 'bg-[#FCFAF5] border-l-4 border-l-[#1B4332]' : 'opacity-85' }}">
-                                        <div class="clay-icon-mint w-8 h-8 flex items-center justify-center text-[#1B4332] shrink-0">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                            </svg>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center justify-between gap-1">
-                                                <h4 class="text-xs font-black text-[#122A1E] truncate">{{ $notif->judul }}</h4>
-                                                @if ($notif->isUnread())
-                                                    <span id="notif-dot-{{ $notif->id }}" class="w-2 h-2 rounded-full bg-[#1B4332] shrink-0"></span>
-                                                @endif
-                                            </div>
-                                            <p class="text-[11px] text-[#55695D] line-clamp-2 mt-0.5 leading-snug">{{ $notif->pesan }}</p>
-                                            <span class="block text-[10px] text-[#7C8F83] font-medium mt-1">
-                                                {{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="py-8 text-center flex flex-col items-center justify-center text-[#6A7F73]">
-                                        <p class="text-xs font-bold text-[#142D21]">Belum ada pemberitahuan</p>
-                                        <p class="text-[11px] text-[#718579] mt-0.5">Pembaruan kasus &amp; laporan wilayah akan muncul di sini</p>
-                                    </div>
-                                @endforelse
-                            </div>
-                        </div>
-                    </div>
+                    <x-notification-dropdown
+                        :user="$user ?? Auth::user()"
+                        :notifikasis="$notifikasis ?? []"
+                        :unread-count="$unreadNotifikasiCount ?? 0"
+                        empty-subtitle="Pembaruan kasus & laporan wilayah akan muncul di sini"
+                        :footer-label="'RW ' . ($rwNomor ?? '05') . ' • ' . ($kelurahan ?? 'Sukamaju')" />
 
                     <!-- Profile Dropdown -->
                     <div class="relative" id="profile-dropdown-container">
@@ -352,15 +306,15 @@
          ========================================================================= -->
     <div id="mobile-more-backdrop"
          onclick="toggleMobileMoreSheet(false)"
-         class="lg:hidden fixed inset-0 z-50 bg-[#122A1E]/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
+         class="lg:hidden fixed inset-0 z-[1150] bg-[#122A1E]/40 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
          aria-hidden="true">
     </div>
 
     <section id="mobile-more-sheet"
              aria-label="Menu Lainnya"
              aria-hidden="true"
-             class="lg:hidden fixed inset-x-0 bottom-0 z-50 hidden translate-y-full transition-transform duration-250 ease-out px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div class="clay-card-content rounded-[28px] p-4 sm:p-5 space-y-4 shadow-2xl border border-white/95">
+             class="lg:hidden fixed inset-x-0 bottom-0 z-[1160] hidden translate-y-full transition-transform duration-250 ease-out px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div class="clay-card-content rounded-[28px] p-4 sm:p-5 space-y-4 shadow-2xl border border-white/95 max-h-[85vh] overflow-y-auto custom-scrollbar">
             <div class="flex flex-col items-center">
                 <span class="w-10 h-1 rounded-full bg-[#CFC8BB] mb-3" aria-hidden="true"></span>
                 <div class="w-full flex items-center justify-between">
@@ -395,6 +349,71 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
+                <a href="{{ route('admin-rw.direktori.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.direktori.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-mint w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Direktori RT</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Daftar RT</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('admin-rw.petugas.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.petugas.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-mint w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Kelola Petugas</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Tim lapangan RW</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('admin-rw.warga.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.warga.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-mint w-9 h-9 flex items-center justify-center text-[#1B4332] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Kelola Warga</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Akun warga se-RW</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('admin-rw.analitik.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.analitik.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-blue w-9 h-9 flex items-center justify-center text-[#1D4ED8] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Analitik RW</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Statistik &amp; tren</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('admin-rw.pola.index') }}"
+                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.pola.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                    <div class="clay-icon-amber w-9 h-9 flex items-center justify-center text-[#B45309] shrink-0">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-extrabold text-[#122A1E] truncate">Pola Berulang</span>
+                        <span class="block text-[10px] text-[#60776C] truncate">Titik rawan RW</span>
+                    </div>
+                </a>
+
                 <a href="{{ route('admin-rw.pengumuman.index') }}"
                    class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.pengumuman.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
                     <div class="clay-icon-amber w-9 h-9 flex items-center justify-center text-[#B45309] shrink-0">
@@ -409,7 +428,7 @@
                 </a>
 
                 <a href="{{ route('admin-rw.profil.index') }}"
-                   class="clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.profil.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
+                   class="col-span-2 clay-item-card p-3 flex items-center gap-2.5 {{ request()->routeIs('admin-rw.profil.*') ? 'ring-2 ring-[#2D6A4F]/40' : '' }}">
                     <div class="clay-icon-blue w-9 h-9 flex items-center justify-center text-[#1D4ED8] shrink-0">
                         <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -443,10 +462,16 @@
          MOBILE BOTTOM NAVIGATION BAR
          ========================================================================= -->
     @php
-        $isMoreActive = request()->routeIs('admin-rw.pengumuman.*') || request()->routeIs('admin-rw.profil.*');
+        $isMoreActive = request()->routeIs('admin-rw.direktori.*')
+            || request()->routeIs('admin-rw.petugas.*')
+            || request()->routeIs('admin-rw.warga.*')
+            || request()->routeIs('admin-rw.analitik.*')
+            || request()->routeIs('admin-rw.pola.*')
+            || request()->routeIs('admin-rw.pengumuman.*')
+            || request()->routeIs('admin-rw.profil.*');
     @endphp
     <nav aria-label="Navigasi Utama Mobile"
-         class="lg:hidden fixed bottom-0 inset-x-0 z-40 neu-bottom-bar px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-[#52665B]">
+         class="lg:hidden fixed bottom-0 inset-x-0 z-[1080] neu-bottom-bar px-2 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end text-[#52665B]">
         <!-- 1. Ringkasan -->
         <a href="{{ route('admin-rw.dashboard') }}"
            class="flex flex-col items-center justify-end gap-1 py-1 rounded-xl transition-colors {{ request()->routeIs('admin-rw.dashboard') ? 'text-[#1B4332] font-black' : 'hover:text-[#142D21]' }}">
@@ -627,42 +652,53 @@
         }
     });
 
-    function markNotificationAsRead(id) {
-        const dot = document.getElementById('notif-dot-' + id);
-        const item = document.getElementById('notif-item-' + id);
-        if (dot) dot.remove();
-        if (item) {
-            item.classList.remove('border-l-4', 'border-l-[#1B4332]', 'bg-[#FCFAF5]');
-            item.classList.add('opacity-85');
+    (function() {
+        function syncCardZIndex(panel) {
+            const card = panel.closest('.clay-item-card, .clay-card-content');
+            if (!card) return;
+            if (!panel.classList.contains('hidden')) {
+                card.style.position = 'relative';
+                card.style.zIndex = '60';
+            } else {
+                card.style.zIndex = '';
+            }
         }
-        fetch('/notifikasi/' + id + '/baca', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        }).catch(err => console.error(err));
-    }
 
-    function markAllNotificationsAsRead() {
-        const topDot = document.getElementById('notification-unread-dot');
-        const badge = document.getElementById('notification-unread-badge');
-        const btnMarkAll = document.getElementById('btn-mark-all-read');
-        if (topDot) topDot.classList.add('hidden');
-        if (badge) badge.classList.add('hidden');
-        if (btnMarkAll) btnMarkAll.remove();
-        document.querySelectorAll('[id^="notif-dot-"]').forEach(el => el.remove());
-        fetch('{{ route("notifikasi.baca-semua") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
+        const observer = new MutationObserver(function(mutations) {
+            for (const m of mutations) {
+                const target = m.target;
+                if (target instanceof HTMLElement && target.classList.contains('clay-dropdown-panel')) {
+                    syncCardZIndex(target);
+                    if (!target.classList.contains('hidden')) {
+                        requestAnimationFrame(function() {
+                            window.clampDropdownToViewport(target);
+                        });
+                    }
+                }
+                if (m.addedNodes && m.addedNodes.length) {
+                    m.addedNodes.forEach(function(node) {
+                        if (node instanceof HTMLElement) {
+                            if (node.classList.contains('clay-dropdown-panel') && !node.classList.contains('hidden')) {
+                                requestAnimationFrame(function() {
+                                    window.clampDropdownToViewport(node);
+                                });
+                            }
+                            node.querySelectorAll && node.querySelectorAll('.clay-dropdown-panel:not(.hidden)').forEach(function(panel) {
+                                requestAnimationFrame(function() {
+                                    window.clampDropdownToViewport(panel);
+                                });
+                            });
+                        }
+                    });
+                }
             }
-        }).catch(err => console.error(err));
-    }
+        });
+        observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    })();
 </script>
-
-@stack('scripts')
 @endsection

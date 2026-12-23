@@ -84,8 +84,7 @@
                             <label class="block text-xs sm:text-sm font-extrabold text-[#142D21] whitespace-nowrap shrink-0">
                                 Kategori masalah <span class="text-red-500">*</span>
                             </label>
-                            <span id="kategori-selected-pill" class="self-start sm:self-auto inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 sm:py-0.5 rounded-full bg-[#E8F1EC] text-[#1B4332] text-[11px] font-bold">
-                                <span id="kategori-pill-dot" class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $initialKategori->warna_peta ?? '#1B4332' }}"></span>
+                            <span id="kategori-selected-pill" class="self-start sm:self-auto inline-flex items-center max-w-full px-2.5 py-1 sm:py-0.5 rounded-full bg-[#E8F1EC] text-[#1B4332] text-[11px] font-bold">
                                 <span id="kategori-pill-name" class="truncate">{{ $initialKategori->nama ?? 'Pilih kategori' }}</span>
                             </span>
                         </div>
@@ -594,8 +593,7 @@
                             <div id="foto-camera-state" class="hidden w-full flex flex-col items-center space-y-3">
                                 <div id="camera-video-wrap" class="relative w-full max-w-md rounded-2xl overflow-hidden bg-[#112B1F] border-2 border-white shadow-md">
                                     <video id="camera-video" autoplay playsinline muted class="w-full aspect-video object-cover"></video>
-                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-[10px] font-bold text-white inline-flex items-center gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-xs text-[10px] font-bold text-white inline-flex items-center">
                                         Kamera Aktif
                                     </span>
                                 </div>
@@ -944,15 +942,11 @@
             if (!activeCard) return;
 
             // Update pill indicator & contextual guide
-            const pillDot = document.getElementById('kategori-pill-dot');
             const pillName = document.getElementById('kategori-pill-name');
             const assistantTitle = document.getElementById('assistant-category-title');
             const assistantTips = document.getElementById('assistant-tips');
             const chipsContainer = document.getElementById('contoh-judul-chips');
 
-            if (pillDot && activeCard.dataset.warna) {
-                pillDot.style.backgroundColor = activeCard.dataset.warna;
-            }
             if (pillName) {
                 pillName.textContent = activeCard.dataset.fullName || activeCard.dataset.shortName;
             }

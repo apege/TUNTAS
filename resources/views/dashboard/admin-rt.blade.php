@@ -40,8 +40,8 @@
 
         <div class="w-full relative z-10">
             <div class="max-w-lg space-y-3 sm:space-y-3.5">
-                <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#143525] border border-white/70 shadow-2xs">
-                    <span>{{ $tanggalHariIni }} • RT {{ $rtNomor ?? '01' }} / RW {{ $rwNomor ?? '05' }}</span>
+                <div class="inline-flex items-center max-w-full px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#143525] border border-white/70 shadow-2xs">
+                    <span class="truncate">{{ $tanggalHariIni }} • RT {{ $rtNomor ?? '01' }} / RW {{ $rwNomor ?? '05' }}</span>
                 </div>
 
                 <div class="space-y-1">
@@ -53,13 +53,17 @@
                     </p>
                 </div>
 
-                <div class="pt-0.5">
+                <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
                     <a href="{{ route('admin-rt.laporan.index') }}"
                        class="clay-btn-green inline-flex items-center gap-2 px-5 py-2.5 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all">
                         <span>Lihat Laporan Masuk</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                         </svg>
+                    </a>
+                    <a href="{{ route('admin-rt.kasus.index') }}"
+                       class="clay-pill inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#153425] hover:text-[#245640]">
+                        <span>Kelola Kasus</span>
                     </a>
                 </div>
             </div>
@@ -305,8 +309,39 @@
         </div>
     </section>
 
-    <!-- ================= RINGKASAN MASALAH (30 HARI) & AKTIVITAS TERKINI ================= -->
+    <!-- ================= AKTIVITAS TERKINI & RINGKASAN MASALAH (30 HARI) ================= -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-6">
+        <!-- Aktivitas Terkini -->
+        <div class="clay-card-content p-5 sm:p-6 flex flex-col lg:h-0 lg:min-h-full">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-3 shrink-0">
+                <div>
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Pembaruan Terbaru</span>
+                    <h3 class="text-[15px] sm:text-lg font-black text-[#122A1E] mt-0.5">Aktivitas Terkini</h3>
+                </div>
+                <a href="{{ route('admin-rt.laporan.index') }}" class="text-xs font-bold text-[#1B4332] hover:underline shrink-0">Lihat seluruh laporan →</a>
+            </div>
+
+            @if ($aktivitasTerkini->isNotEmpty())
+                <div class="space-y-2.5 max-h-[260px] lg:max-h-none lg:flex-1 overflow-y-auto custom-scrollbar min-h-0 py-1 px-1 -mx-1 lg:pr-1.5">
+                    @foreach ($aktivitasTerkini as $rev)
+                        <div class="clay-item-card p-3 flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-mono font-bold text-[#245640]">{{ $rev->laporan?->kode ?? 'LAP' }}</span>
+                                <p class="text-xs font-bold text-[#122A1E] truncate">{{ $rev->catatan ?? 'Verifikasi laporan' }}</p>
+                                <span class="text-[10px] text-[#60776C]">Oleh {{ $rev->pemeriksa?->nama ?? 'Admin' }}</span>
+                            </div>
+                            <span class="text-[10px] text-[#6A7F73] shrink-0">{{ $rev->created_at?->locale('id')->diffForHumans() }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="py-10 text-center lg:flex-1 flex flex-col items-center justify-center">
+                    <p class="text-sm font-extrabold text-[#153425]">Belum ada aktivitas laporan.</p>
+                    <p class="text-xs text-[#6B8074] mt-1">Riwayat verifikasi laporan akan muncul di sini.</p>
+                </div>
+            @endif
+        </div>
+
         <!-- Ringkasan Masalah 30 Hari Terakhir -->
         <div class="clay-card-content p-5 sm:p-6">
             <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-4">
@@ -336,39 +371,6 @@
                         </div>
                     </div>
                 @endforeach
-            </div>
-        </div>
-
-        <!-- Aktivitas Terkini -->
-        <div class="clay-card-content p-5 sm:p-6 flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-4">
-                    <div>
-                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Pembaruan Terbaru</span>
-                        <h3 class="text-[15px] sm:text-lg font-black text-[#122A1E] mt-0.5">Aktivitas Terkini</h3>
-                    </div>
-                    <a href="{{ route('admin-rt.laporan.index') }}" class="text-xs font-bold text-[#1B4332] hover:underline">Lihat seluruh laporan →</a>
-                </div>
-
-                @if ($aktivitasTerkini->isNotEmpty())
-                    <div class="space-y-2.5">
-                        @foreach ($aktivitasTerkini as $rev)
-                            <div class="clay-item-card p-3 flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <span class="text-[10px] font-mono font-bold text-[#245640]">{{ $rev->laporan?->kode ?? 'LAP' }}</span>
-                                    <p class="text-xs font-bold text-[#122A1E] truncate">{{ $rev->catatan ?? 'Verifikasi laporan' }}</p>
-                                    <span class="text-[10px] text-[#60776C]">Oleh {{ $rev->pemeriksa?->nama ?? 'Admin' }}</span>
-                                </div>
-                                <span class="text-[10px] text-[#6A7F73] shrink-0">{{ $rev->created_at?->locale('id')->diffForHumans() }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="py-10 text-center">
-                        <p class="text-sm font-extrabold text-[#153425]">Belum ada aktivitas laporan.</p>
-                        <p class="text-xs text-[#6B8074] mt-1">Riwayat verifikasi laporan akan muncul di sini.</p>
-                    </div>
-                @endif
             </div>
         </div>
     </section>

@@ -101,6 +101,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Penugasan lapangan sebagai petugas.
+     */
+    public function penugasans(): HasMany
+    {
+        return $this->hasMany(Penugasan::class, 'petugas_id');
+    }
+
+    /**
      * URL publik foto profil pengguna jika tersedia di storage.
      */
     public function getFotoProfilUrlAttribute(): ?string
@@ -113,6 +121,6 @@ class User extends Authenticatable
             return null;
         }
 
-        return asset('storage/'.$this->foto_profil);
+        return '/storage/'.ltrim($this->foto_profil, '/');
     }
 }

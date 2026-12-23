@@ -216,12 +216,14 @@
                             @endforeach
                         </div>
                     </div>
+
+                    <x-per-page-dropdown :per-page="$perPage ?? 10" id="lap-rt-per-page" />
                 </div>
             </div>
 
             @if ($laporans->isNotEmpty())
                 <!-- Desktop Table View -->
-                <div class="hidden md:block overflow-x-auto lg:overflow-visible mt-2">
+                <div class="hidden md:block overflow-x-auto no-scrollbar lg:overflow-visible mt-2">
                     <table class="w-full table-fixed text-left border-collapse">
                         <thead>
                             <tr class="border-b border-[#E3DDD1] text-[11px] font-bold text-[#6B8074]">
@@ -230,8 +232,8 @@
                                 <th class="w-[15%] py-3 px-2 whitespace-nowrap">Kategori</th>
                                 <th class="w-[15%] py-3 px-2 whitespace-nowrap">Lokasi</th>
                                 <th class="w-[12%] py-3 px-2 whitespace-nowrap">Tanggal</th>
-                                <th class="w-[16%] py-3 px-2 whitespace-nowrap">Status</th>
-                                <th class="w-[6%] py-3 pl-2 text-right whitespace-nowrap">Aksi</th>
+                                <th class="w-[16%] py-3 px-2 text-center whitespace-nowrap">Status</th>
+                                <th class="w-[6%] py-3 px-2 text-center whitespace-nowrap">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#ECE7DC] text-xs">
@@ -275,12 +277,12 @@
                                         <span class="block font-semibold text-[#3B5246]">{{ $lap->created_at->locale('id')->isoFormat('D MMM Y') }}</span>
                                         <span class="block text-[10px]">{{ $lap->created_at->format('H:i') }} WIB</span>
                                     </td>
-                                    <td class="py-3.5 px-2 whitespace-nowrap">
+                                    <td class="py-3.5 px-2 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center justify-center w-full px-2.5 py-1.5 rounded-full text-[10px] font-extrabold text-center border border-white/80 shadow-[0_4px_10px_-2px_rgba(135,120,100,0.18),inset_1.5px_1.5px_3px_rgba(255,255,255,0.85),inset_-1.5px_-2px_4px_rgba(0,0,0,0.06)] {{ $lap->status_badge['bg'] }} {{ $lap->status_badge['text'] }}">
                                             <span>{{ $lap->status_label }}</span>
                                         </span>
                                     </td>
-                                    <td class="py-3.5 pl-2 text-right whitespace-nowrap">
+                                    <td class="py-3.5 px-2 text-center whitespace-nowrap">
                                         <div class="relative inline-block text-left">
                                             <button type="button"
                                                     onclick="toggleClayFilter('aksi-lap-menu-{{ $lap->id }}', event)"
@@ -381,49 +383,23 @@
         </div>
 
         <!-- Table Footer & Pagination -->
-        <div class="pt-4 mt-4 border-t border-[#E3DDD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#6A7F73]">
-            <span class="text-center sm:text-left">
-                Menampilkan {{ $laporans->count() }} dari {{ $laporans->total() }} laporan
-            </span>
-
-            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                @if ($laporans->onFirstPage())
-                    <span class="clay-pill px-3.5 py-1.5 text-xs font-bold text-[#9BA9A1] opacity-70 cursor-not-allowed">
-                        Sebelumnya
-                    </span>
-                @else
-                    <a href="{{ $laporans->previousPageUrl() }}" class="clay-pill px-3.5 py-1.5 text-xs font-bold text-[#1B4332] hover:text-[#245640]">
-                        Sebelumnya
-                    </a>
-                @endif
-
-                <span class="px-2.5 py-1 text-xs font-extrabold text-[#142D21]">
-                    {{ $laporans->currentPage() }} / {{ max($laporans->lastPage(), 1) }}
-                </span>
-
-                @if ($laporans->hasMorePages())
-                    <a href="{{ $laporans->nextPageUrl() }}" class="clay-pill px-3.5 py-1.5 text-xs font-bold text-[#1B4332] hover:text-[#245640]">
-                        Berikutnya
-                    </a>
-                @else
-                    <span class="clay-pill px-3.5 py-1.5 text-xs font-bold text-[#9BA9A1] opacity-70 cursor-not-allowed">
-                        Berikutnya
-                    </span>
-                @endif
+        @if ($laporans->hasPages())
+            <div class="pt-4 mt-4 border-t border-[#E3DDD1]">
+                {{ $laporans->links() }}
             </div>
-        </div>
+        @endif
     </section>
 </div>
 
 <!-- Modal Detail Laporan -->
-<div id="detail-modal" class="hidden fixed inset-0 z-50 bg-[#122A1E]/45 backdrop-blur-xs flex items-center justify-center p-4">
+<div id="detail-modal" class="hidden fixed inset-0 z-[1200] bg-[#122A1E]/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="clay-card-content w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-2xl border border-white">
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#E3DDD1]">
             <div>
                 <span id="detail-kode" class="text-[11px] font-mono font-black text-[#245640]">LAP-...</span>
                 <h3 id="detail-judul" class="text-base font-black text-[#122A1E] mt-0.5">Detail Laporan</h3>
             </div>
-            <button type="button" onclick="document.getElementById('detail-modal').classList.add('hidden')" class="clay-pill w-8 h-8 flex items-center justify-center text-xs font-bold text-[#52665B]">✕</button>
+            <button type="button" onclick="document.getElementById('detail-modal').classList.add('hidden')" class="clay-pill w-8 h-8 shrink-0 flex items-center justify-center text-xs font-bold text-[#52665B] cursor-pointer">✕</button>
         </div>
 
         <div class="space-y-3 text-xs">
@@ -455,14 +431,14 @@
 </div>
 
 <!-- Modal Verifikasi Laporan -->
-<div id="verifikasi-modal" class="hidden fixed inset-0 z-50 bg-[#122A1E]/45 backdrop-blur-xs flex items-center justify-center p-4">
+<div id="verifikasi-modal" class="hidden fixed inset-0 z-[1200] bg-[#122A1E]/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="clay-card-content w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-2xl border border-white">
         <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#E3DDD1]">
             <div>
                 <span id="modal-lap-kode" class="text-[11px] font-mono font-black text-[#245640]">LAP-...</span>
                 <h3 id="modal-lap-judul" class="text-base font-black text-[#122A1E] mt-0.5">Verifikasi Laporan</h3>
             </div>
-            <button type="button" onclick="closeVerifikasiModal()" class="clay-pill w-8 h-8 flex items-center justify-center text-xs font-bold text-[#52665B]">✕</button>
+            <button type="button" onclick="closeVerifikasiModal()" class="clay-pill w-8 h-8 shrink-0 flex items-center justify-center text-xs font-bold text-[#52665B] cursor-pointer">✕</button>
         </div>
 
         <form id="verifikasi-form" method="POST" action="" class="space-y-4">

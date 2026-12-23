@@ -149,7 +149,7 @@
     </section>
 
     <!-- ================= TWO LARGE CONTENT PANELS ================= -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-7">
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-6">
         
         <!-- Left Panel: Perkembangan Laporan Saya -->
         <div class="clay-card-content p-5 sm:p-6 h-auto lg:h-[520px] xl:h-[540px] flex flex-col justify-between">

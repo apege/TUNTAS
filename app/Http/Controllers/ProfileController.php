@@ -78,12 +78,13 @@ class ProfileController extends Controller
     }
 
     /**
-     * Tampilkan halaman Profil Saya untuk Warga.
+     * Tampilkan halaman Profil Saya untuk Warga atau Petugas.
      */
     public function index(): View
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Auth::user();
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Halaman ini khusus untuk peran Warga atau Petugas.');
         $user->loadMissing(['wilayah.parent']);
 
         $profil = $this->resolveProfilWarga($user);
@@ -108,8 +109,9 @@ class ProfileController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Auth::user();
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Halaman ini khusus untuk peran Warga atau Petugas.');
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'min:2', 'max:150'],
@@ -138,11 +140,15 @@ class ProfileController extends Controller
             'telepon' => isset($validated['telepon']) && trim($validated['telepon']) !== '' ? trim($validated['telepon']) : null,
             'alamat' => isset($validated['alamat']) && trim($validated['alamat']) !== '' ? trim($validated['alamat']) : null,
             'foto_profil' => $fotoProfilPath,
-            'notifikasi_aktif' => $request->boolean('notifikasi_aktif'),
+            'notifikasi_aktif' => $request->has('notifikasi_aktif')
+                ? $request->boolean('notifikasi_aktif')
+                : (bool) ($user->notifikasi_aktif ?? true),
         ]);
 
+        $profilRoute = $user->peran === 'petugas' ? 'petugas.profil.index' : 'warga.profil.index';
+
         return redirect()
-            ->route('warga.profil.index')
+            ->route($profilRoute)
             ->with('success', 'Informasi profil dan preferensi pemberitahuan berhasil disimpan.');
     }
 
@@ -173,30 +179,81 @@ class ProfileController extends Controller
     }
 
     /**
-     * Perbarui kata sandi akun warga dengan verifikasi kata sandi lama.
+     * Perbarui preferensi notifikasi header untuk Warga atau Petugas.
      */
-    public function updatePassword(Request $request): RedirectResponse
+    public function updateNotifikasi(Request $request): RedirectResponse
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Auth::user();
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Halaman ini khusus untuk peran Warga atau Petugas.');
 
-        $validated = $request->validateWithBag('passwordUpdate', [
+        $aktif = $request->boolean('notifikasi_aktif');
+        $user->update(['notifikasi_aktif' => $aktif]);
+
+        $pesan = $aktif
+            ? 'Notifikasi header berhasil diaktifkan.'
+            : 'Notifikasi header berhasil dinonaktifkan.';
+
+        $profilRoute = $user->peran === 'petugas' ? 'petugas.profil.index' : 'warga.profil.index';
+
+        return redirect()->route($profilRoute)->with('success', $pesan);
+    }
+
+    /**
+     * Aturan validasi kata sandi kuat untuk seluruh peran.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public static function strongPasswordRules(): array
+    {
+        return [
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', Password::min(8), 'confirmed'],
-        ], [
+            'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols(), 'confirmed'],
+        ];
+    }
+
+    /**
+     * Pesan error validasi kata sandi kuat dalam Bahasa Indonesia.
+     *
+     * @return array<string, string>
+     */
+    public static function strongPasswordMessages(): array
+    {
+        return [
             'current_password.required' => 'Kata sandi saat ini wajib diisi.',
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
             'password.required' => 'Kata sandi baru wajib diisi.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.mixed' => 'Kata sandi baru harus mengandung huruf besar dan huruf kecil.',
+            'password.numbers' => 'Kata sandi baru harus mengandung minimal satu angka.',
+            'password.symbols' => 'Kata sandi baru harus mengandung minimal satu simbol (misal: !@#$%).',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-        ]);
+        ];
+    }
+
+    /**
+     * Perbarui kata sandi akun warga dengan verifikasi kata sandi lama.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Halaman ini khusus untuk peran Warga atau Petugas.');
+
+        $validated = $request->validateWithBag(
+            'passwordUpdate',
+            self::strongPasswordRules(),
+            self::strongPasswordMessages()
+        );
 
         $user->update([
             'password' => $validated['password'],
         ]);
 
+        $profilRoute = $user->peran === 'petugas' ? 'petugas.profil.index' : 'warga.profil.index';
+
         return redirect()
-            ->route('warga.profil.index')
+            ->route($profilRoute)
             ->with('success', 'Kata sandi akun berhasil diperbarui.');
     }
 
@@ -254,18 +311,6 @@ class ProfileController extends Controller
      */
     protected function getNotifikasiWarga(User $user, int $limit = 8): array
     {
-        $list = Notifikasi::where('penerima_id', $user->id)
-            ->latest('created_at')
-            ->limit($limit)
-            ->get();
-
-        $unreadCount = Notifikasi::where('penerima_id', $user->id)
-            ->whereNull('dibaca_at')
-            ->count();
-
-        return [
-            'list' => $list,
-            'unread_count' => $unreadCount,
-        ];
+        return Notifikasi::forUser($user, $limit);
     }
 }

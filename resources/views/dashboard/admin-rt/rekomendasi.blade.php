@@ -91,27 +91,26 @@
     </section>
 
     <!-- ================= TWO COLUMN CONTENT (8 + 4) ================= -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
 
         <!-- Left Panel (8 cols): Laporan yang Mungkin Serupa -->
-        <div class="lg:col-span-8 clay-card-content p-5 sm:p-6 min-h-[380px] flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1]">
-                    <div>
-                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">
-                            Hindari Penanganan Berulang
-                        </span>
-                        <h3 class="text-base sm:text-lg font-black text-[#122A1E] mt-0.5">
-                            Laporan yang Mungkin Serupa
-                        </h3>
-                    </div>
-                    <span class="px-3 py-1 rounded-full bg-[#E8F1EC] text-[#1B4332] text-xs font-extrabold">
-                        {{ $kelompokSerupa->count() }} kelompok
+        <div class="lg:col-span-8 clay-card-content p-5 sm:p-6 flex flex-col lg:h-0 lg:min-h-full">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-3 shrink-0">
+                <div>
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">
+                        Hindari Penanganan Berulang
                     </span>
+                    <h3 class="text-base sm:text-lg font-black text-[#122A1E] mt-0.5">
+                        Laporan yang Mungkin Serupa
+                    </h3>
                 </div>
+                <span class="px-3 py-1 rounded-full bg-[#E8F1EC] text-[#1B4332] text-xs font-extrabold shrink-0">
+                    {{ $kelompokSerupa->count() }} kelompok
+                </span>
+            </div>
 
-                @if ($kelompokSerupa->isNotEmpty())
-                    <div class="space-y-4 mt-4">
+            @if ($kelompokSerupa->isNotEmpty())
+                <div class="space-y-4 max-h-[380px] lg:max-h-none lg:flex-1 overflow-y-auto custom-scrollbar min-h-0 py-1 px-1 -mx-1 lg:pr-1.5">
                         @foreach ($kelompokSerupa as $group)
                             <div class="clay-item-card p-4 space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -153,7 +152,7 @@
                     </div>
                 @else
                     <!-- Empty State (Matching Screenshot) -->
-                    <div class="py-16 flex flex-col items-center justify-center text-center">
+                    <div class="py-16 lg:flex-1 flex flex-col items-center justify-center text-center">
                         <div class="w-12 h-12 rounded-2xl bg-[#E8F1EB]/70 flex items-center justify-center text-[#15803D] mb-3.5 border border-white shadow-xs">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -167,7 +166,6 @@
                         </p>
                     </div>
                 @endif
-            </div>
         </div>
 
         <!-- Right Panel (4 cols): Apa yang dibandingkan? -->

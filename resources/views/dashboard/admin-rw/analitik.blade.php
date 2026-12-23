@@ -8,14 +8,10 @@
 <div class="space-y-5 xl:space-y-6">
 
     <!-- Header Section + Period Filter + Export CSV -->
-    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#52665B]">TUNTAS • RW {{ $rwNomor ?? '05' }}</span>
-            <h2 class="text-xl sm:text-2xl font-black text-[#122A1E] tracking-tight mt-0.5">Analitik Lingkungan</h2>
-            <p class="text-xs sm:text-sm text-[#4E6457] mt-1">
-                Evaluasi laporan dan penanganan masalah untuk lingkungan yang lebih baik.
-            </p>
-        </div>
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p class="text-xs sm:text-sm text-[#4E6457]">
+            Evaluasi laporan dan penanganan masalah untuk lingkungan yang lebih baik.
+        </p>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <form action="{{ route('admin-rw.analitik.index') }}" method="GET" class="m-0">
@@ -96,64 +92,73 @@
     </section>
 
     <!-- 2-Column Charts: Tren Laporan Masuk & Jenis Permasalahan -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Tren Laporan Masuk -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <!-- Left Panel (7 cols): Tren Laporan Masuk -->
         <div class="lg:col-span-7 clay-card-content p-5 sm:p-6 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2 mb-5">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1]">
                 <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#52665B]">PERKEMBANGAN LAPORAN</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-[#122A1E] mt-0.5">Tren Laporan Masuk</h3>
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">
+                        Perkembangan Laporan
+                    </span>
+                    <h4 class="text-base sm:text-lg font-black text-[#122A1E] mt-0.5">
+                        Tren Laporan Masuk
+                    </h4>
                 </div>
-                <span class="text-xs font-semibold text-[#6A7F73]">{{ $periode }} hari terakhir</span>
+                <span class="text-xs font-semibold text-[#60776C]">{{ $periode }} hari terakhir</span>
             </div>
 
-            <div class="grid grid-cols-4 gap-3 sm:gap-4 items-end h-44 pt-4 pb-2 border-b border-[#E6E0D4]">
-                @foreach ($trenMingguan as $bucket)
-                    @php
-                        $heightPct = $bucket['jumlah'] > 0 ? max(16, (int) round(($bucket['jumlah'] / $maxTren) * 100)) : 6;
-                    @endphp
-                    <div class="flex flex-col items-center justify-end h-full gap-2">
-                        <span class="text-xs font-extrabold text-[#122A1E]">{{ $bucket['jumlah'] }}</span>
-                        <div class="w-10 sm:w-12 rounded-t-xl bg-[#2D6A4F]/85 transition-all duration-500" style="height: {{ $heightPct }}%"></div>
-                    </div>
-                @endforeach
+            <!-- 4-Bucket Column Chart inside Neumorphic Sunken Well -->
+            <div class="clay-sunken-note p-5 mt-4 flex-1 flex flex-col justify-end rounded-3xl">
+                <div class="grid grid-cols-4 gap-4 items-end h-52 border-b border-[#D7D0C3] pb-3 relative">
+                    @foreach ($trenMingguan as $bucket)
+                        @php
+                            $heightPercent = $bucket['jumlah'] > 0 ? max((int) round(($bucket['jumlah'] / $maxTren) * 100), 14) : 6;
+                        @endphp
+                        <div class="flex flex-col items-center justify-end h-full gap-2">
+                            <span class="neu-pill-tag px-2 py-0.5 text-[11px] font-black text-[#142D21]">{{ $bucket['jumlah'] }}</span>
+                            <div class="w-full max-w-[48px] rounded-t-2xl transition-all duration-500 {{ $bucket['jumlah'] > 0 ? 'bg-gradient-to-t from-[#163B2B] via-[#245640] to-[#40916C] shadow-[inset_2px_2px_4px_rgba(255,255,255,0.45),0_8px_16px_rgba(27,67,50,0.22)] border border-white/30' : 'bg-[#D6CFC2] shadow-inner' }}"
+                                 style="height: {{ $heightPercent }}%"></div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="grid grid-cols-4 gap-4 pt-3 text-center">
+                    @foreach ($trenMingguan as $bucket)
+                        <span class="text-[10px] sm:text-[11px] font-bold text-[#52645B] leading-tight">{{ $bucket['label'] }}</span>
+                    @endforeach
+                </div>
             </div>
-            <div class="grid grid-cols-4 gap-3 sm:gap-4 pt-2.5 text-center">
-                @foreach ($trenMingguan as $bucket)
-                    <span class="text-[10px] sm:text-[11px] font-semibold text-[#6A7F73]">{{ $bucket['label'] }}</span>
-                @endforeach
-            </div>
-
-            <p class="text-[11px] text-[#6A7F73] mt-4">
-                Jumlah laporan berdasarkan tanggal pengajuan pada periode terpilih.
-            </p>
         </div>
 
-        <!-- Jenis Permasalahan -->
+        <!-- Right Panel (5 cols): Jenis Permasalahan -->
         <div class="lg:col-span-5 clay-card-content p-5 sm:p-6 flex flex-col justify-between">
             <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#52665B]">SEBARAN KATEGORI</span>
-                <h3 class="text-base sm:text-lg font-extrabold text-[#122A1E] mt-0.5 mb-4">Jenis Permasalahan</h3>
+                <div class="pb-3.5 border-b border-[#E3DDD1] mb-4">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">
+                        Sebaran Kategori
+                    </span>
+                    <h4 class="text-base sm:text-lg font-black text-[#122A1E] mt-0.5">
+                        Jenis Permasalahan
+                    </h4>
+                </div>
 
-                <div class="space-y-3.5">
+                <div class="space-y-4">
                     @foreach ($sebaranKategori as $kat)
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="font-bold text-[#142D21]">{{ $kat['nama'] }}</span>
+                                <span class="font-bold text-[#142D21] flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full" style="background-color: {{ $kat['warna'] }}"></span>
+                                    <span>{{ $kat['nama'] }}</span>
+                                </span>
                                 <span class="font-extrabold text-[#122A1E]">{{ $kat['jumlah'] }} laporan</span>
                             </div>
-                            <div class="w-full h-2 rounded-full bg-[#E3DDD1] overflow-hidden">
-                                <div class="h-full rounded-full transition-all duration-500"
+                            <div class="w-full h-3 rounded-full bg-[#E2DDD2] shadow-inner border border-white/60 overflow-hidden p-0.5">
+                                <div class="h-full rounded-full transition-all duration-500 shadow-xs"
                                      style="width: {{ max($kat['persen'], $kat['jumlah'] > 0 ? 8 : 0) }}%; background-color: {{ $kat['warna'] }}"></div>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
-
-            <p class="text-[11px] text-[#6A7F73] mt-5">
-                Proporsi terhadap {{ $analitikStats['diterima'] }} laporan terpilih.
-            </p>
         </div>
     </section>
 
@@ -167,30 +172,68 @@
             <span class="text-[11px] font-semibold text-[#6A7F73]">Seluruh kasus · tidak mengikuti filter periode</span>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+        <!-- Mobile Card View -->
+        <div class="md:hidden space-y-3">
+            @forelse ($timPelaksana as $tim)
+                <article class="clay-item-card p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-extrabold text-[#122A1E] truncate">{{ $tim['nama'] }}</h4>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E8F1EC] text-[#1B4332] text-[10px] font-extrabold shrink-0">
+                            {{ $tim['persen'] }}% selesai
+                        </span>
+                    </div>
+
+                    <div class="w-full h-2 rounded-full bg-[#E3DDD1] overflow-hidden">
+                        <div class="h-full rounded-full bg-[#2D6A4F]" style="width: {{ $tim['persen'] }}%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                        <div class="rounded-xl bg-[#F7F4ED] px-2 py-1.5">
+                            <span class="block text-xs font-black text-[#122A1E]">{{ $tim['ditugaskan'] }}</span>
+                            <span class="text-[10px] font-semibold text-[#6A7F73]">Ditugaskan</span>
+                        </div>
+                        <div class="rounded-xl bg-[#F7F4ED] px-2 py-1.5">
+                            <span class="block text-xs font-black text-[#122A1E]">{{ $tim['diproses'] }}</span>
+                            <span class="text-[10px] font-semibold text-[#6A7F73]">Diproses</span>
+                        </div>
+                        <div class="rounded-xl bg-[#F7F4ED] px-2 py-1.5">
+                            <span class="block text-xs font-black text-[#122A1E]">{{ $tim['selesai'] }}</span>
+                            <span class="text-[10px] font-semibold text-[#6A7F73]">Selesai</span>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div class="clay-item-card p-6 text-center text-xs text-[#6A7F73]">
+                    Belum ada petugas/tim pelaksana terdaftar.
+                </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="hidden md:block overflow-x-auto no-scrollbar lg:overflow-visible">
+            <table class="w-full table-fixed text-left border-collapse">
                 <thead>
                     <tr class="border-b border-[#E6E0D4] text-[11px] font-extrabold text-[#6A7F73]">
-                        <th class="py-3 pr-4">Tim Pelaksana</th>
-                        <th class="py-3 px-4">Kasus Ditugaskan</th>
-                        <th class="py-3 px-4">Sedang Diproses</th>
-                        <th class="py-3 px-4">Selesai</th>
-                        <th class="py-3 pl-4">Tingkat Penyelesaian</th>
+                        <th class="w-[28%] py-3 pr-2">Tim Pelaksana</th>
+                        <th class="w-[16%] py-3 px-2 text-center">Kasus Ditugaskan</th>
+                        <th class="w-[16%] py-3 px-2 text-center">Sedang Diproses</th>
+                        <th class="w-[14%] py-3 px-2 text-center">Selesai</th>
+                        <th class="w-[26%] py-3 pl-2">Tingkat Penyelesaian</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#EFEAE0] text-xs">
                     @forelse ($timPelaksana as $tim)
                         <tr>
-                            <td class="py-3.5 pr-4 font-bold text-[#122A1E]">{{ $tim['nama'] }}</td>
-                            <td class="py-3.5 px-4 font-semibold text-[#3B5246]">{{ $tim['ditugaskan'] }}</td>
-                            <td class="py-3.5 px-4 font-semibold text-[#3B5246]">{{ $tim['diproses'] }}</td>
-                            <td class="py-3.5 px-4 font-semibold text-[#3B5246]">{{ $tim['selesai'] }}</td>
-                            <td class="py-3.5 pl-4">
+                            <td class="py-3.5 pr-2 font-bold text-[#122A1E] truncate">{{ $tim['nama'] }}</td>
+                            <td class="py-3.5 px-2 text-center font-semibold text-[#3B5246]">{{ $tim['ditugaskan'] }}</td>
+                            <td class="py-3.5 px-2 text-center font-semibold text-[#3B5246]">{{ $tim['diproses'] }}</td>
+                            <td class="py-3.5 px-2 text-center font-semibold text-[#3B5246]">{{ $tim['selesai'] }}</td>
+                            <td class="py-3.5 pl-2">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-24 h-2 rounded-full bg-[#E3DDD1] overflow-hidden">
+                                    <div class="flex-1 max-w-24 h-2 rounded-full bg-[#E3DDD1] overflow-hidden">
                                         <div class="h-full rounded-full bg-[#2D6A4F]" style="width: {{ $tim['persen'] }}%"></div>
                                     </div>
-                                    <span class="font-bold text-[#122A1E]">{{ $tim['persen'] }}%</span>
+                                    <span class="font-bold text-[#122A1E] shrink-0">{{ $tim['persen'] }}%</span>
                                 </div>
                             </td>
                         </tr>

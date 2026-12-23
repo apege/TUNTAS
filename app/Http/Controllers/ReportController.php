@@ -17,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -42,9 +41,8 @@ class ReportController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        if ($user) {
-            $user->loadMissing(['wilayah.parent']);
-        }
+        abort_unless($user && $user->peran === 'warga', 403, 'Halaman ini khusus untuk peran Warga.');
+        $user->loadMissing(['wilayah.parent']);
 
         $profil = $this->resolveProfilWarga($user);
         $kategoris = $this->getFormattedKategoris();
@@ -87,12 +85,13 @@ class ReportController extends Controller
                 $q->where('kategori_id', $activeKategori);
             })
             ->when($search !== '', function (Builder $q) use ($search): void {
-                $q->where(function (Builder $inner) use ($search): void {
-                    $inner->where('judul', 'like', "%{$search}%")
-                        ->orWhere('kode', 'like', "%{$search}%")
-                        ->orWhere('lokasi_detail', 'like', "%{$search}%")
-                        ->orWhere('blok', 'like', "%{$search}%")
-                        ->orWhere('uraian', 'like', "%{$search}%");
+                $escaped = $this->escapeLikeWildcards($search);
+                $q->where(function (Builder $inner) use ($escaped): void {
+                    $inner->where('judul', 'like', "%{$escaped}%")
+                        ->orWhere('kode', 'like', "%{$escaped}%")
+                        ->orWhere('lokasi_detail', 'like', "%{$escaped}%")
+                        ->orWhere('blok', 'like', "%{$escaped}%")
+                        ->orWhere('uraian', 'like', "%{$escaped}%");
                 });
             });
 
@@ -105,12 +104,14 @@ class ReportController extends Controller
             $query->latest('created_at');
         }
 
-        $laporans = $query->paginate(8)->withQueryString();
+        $perPage = $this->resolvePerPage($request);
+        $laporans = $query->paginate($perPage)->withQueryString();
 
         // 3. Susun payload detail & timeline untuk modal interaktif
         $reportDetailMap = [];
         foreach ($laporans as $lap) {
-            $reportDetailMap[$lap->id] = $this->buildReportDetailPayload($lap, $kategoris);
+            $maskReporter = $user->peran === 'warga' && $lap->pelapor_id !== $user->id;
+            $reportDetailMap[$lap->id] = $this->buildReportDetailPayload($lap, $kategoris, $maskReporter);
         }
 
         $notifikasiData = $this->getNotifikasiWarga($user, limit: 8);
@@ -124,6 +125,7 @@ class ReportController extends Controller
             'activeKategori' => $activeKategori,
             'search' => $search,
             'sort' => $sort,
+            'perPage' => $perPage,
             'totalLaporanSaya' => $tabCounts['semua'],
             'reportDetailMap' => $reportDetailMap,
             'notifikasis' => $notifikasiData['list'],
@@ -220,16 +222,16 @@ class ReportController extends Controller
     public function peta(Request $request): View
     {
         $user = Auth::user();
-        if ($user) {
-            $user->loadMissing(['wilayah.parent']);
-        }
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Akses tidak diizinkan.');
+        $user->loadMissing(['wilayah.parent']);
 
         $profil = $this->resolveProfilWarga($user);
         $kategoris = $this->getFormattedKategoris();
 
-        $scope = (string) $request->query('scope', 'rt');
+        $defaultScope = $user->peran === 'petugas' ? 'rw' : 'rt';
+        $scope = (string) $request->query('scope', $defaultScope);
         if (! in_array($scope, ['rt', 'rw'], true)) {
-            $scope = 'rt';
+            $scope = $defaultScope;
         }
 
         $mode = (string) $request->query('mode', 'lokasi');
@@ -239,7 +241,7 @@ class ReportController extends Controller
 
         $activeKategori = (string) $request->query('kategori', 'semua');
         $activeStatus = (string) $request->query('status', 'semua');
-        if (! in_array($activeStatus, ['semua', 'menunggu', 'diproses', 'konfirmasi', 'selesai'], true)) {
+        if (! in_array($activeStatus, ['semua', 'menunggu', 'diproses', 'konfirmasi'], true)) {
             $activeStatus = 'semua';
         }
         $search = trim((string) $request->query('q', ''));
@@ -287,6 +289,7 @@ class ReportController extends Controller
                 'kasus.reviews.pemeriksa',
             ])
             ->when($activeStatus !== 'semua', fn (Builder $q): Builder => $q->filterStatus($activeStatus))
+            ->excludeResolved()
             ->when($activeKategori !== 'semua' && Str::isUuid($activeKategori), function (Builder $q) use ($activeKategori): void {
                 $q->where('kategori_id', $activeKategori);
             })
@@ -299,41 +302,38 @@ class ReportController extends Controller
                 });
             })
             ->latest('created_at')
-            ->take(40)
+            ->take(150)
             ->get();
 
-        // Hitung koordinat geografis dunia nyata (lat/lng) & payload modal detail untuk setiap titik
-        $mapMarkers = [];
-        $reportDetailMap = [];
+        $fokus = trim((string) $request->query('fokus', ''));
+        if ($fokus !== '' && ! $laporans->contains(fn (Report $r): bool => $r->id === $fokus || $r->kode === $fokus)) {
+            $focusedReport = Report::query()
+                ->when(! empty($targetWilayahIds), fn (Builder $q): Builder => $q->whereIn('wilayah_id', $targetWilayahIds))
+                ->where('status_penerimaan', '!=', 'ditolak')
+                ->where(fn (Builder $q): Builder => $q->where('id', $fokus)->orWhere('kode', $fokus))
+                ->with([
+                    'kategori',
+                    'wilayah',
+                    'lampirans',
+                    'pelapor',
+                    'reviews.pemeriksa',
+                    'kasus.koordinator',
+                    'kasus.penugasans.petugas',
+                    'kasus.penugasans.progres.pencatat',
+                    'kasus.reviews.pemeriksa',
+                ])
+                ->first();
 
-        foreach ($laporans as $lap) {
-            $coords = $this->resolveRealWorldCoordinates($lap);
-            $katMeta = $kategoris->firstWhere('id', $lap->kategori_id);
-
-            $mapMarkers[] = [
-                'id' => $lap->id,
-                'kode' => $lap->kode,
-                'judul' => $lap->judul,
-                'lokasi_detail' => $lap->lokasi_detail,
-                'blok' => $lap->blok,
-                'rt_nomor' => $lap->wilayah?->nomor ?? $profil['rtNomor'],
-                'kategori_id' => $lap->kategori_id,
-                'kategori_nama' => $katMeta?->short_name ?? ($lap->kategori?->nama ?? 'Umum'),
-                'warna' => $lap->kategori?->warna_peta ?? '#2D6A4F',
-                'status_label' => $lap->status_label,
-                'status_badge' => $lap->status_badge,
-                'urgensi' => $lap->urgensi,
-                'is_priority' => in_array($lap->urgensi, ['tinggi', 'mendesak'], true),
-                'waktu' => $lap->created_at->diffForHumans(),
-                'lat' => $coords['lat'],
-                'lng' => $coords['lng'],
-                'has_exact_gps' => $coords['has_exact_gps'],
-            ];
-
-            $reportDetailMap[$lap->id] = $this->buildReportDetailPayload($lap, $kategoris);
+            if ($focusedReport) {
+                $laporans->prepend($focusedReport);
+            }
         }
 
-        $mapCenter = $this->resolveMapCenter($laporans);
+        // Hitung koordinat geografis dunia nyata (lat/lng) & payload modal detail untuk setiap titik
+        $petaData = Report::buildPetaData($laporans, $kategoris, $user, $profil['rtNomor']);
+        $mapMarkers = $petaData['mapMarkers'];
+        $reportDetailMap = $petaData['reportDetailMap'];
+        $mapCenter = $petaData['mapCenter'];
 
         $totalLaporanSaya = $user ? Report::where('pelapor_id', $user->id)->count() : 0;
         $notifikasiData = $this->getNotifikasiWarga($user, limit: 8);
@@ -369,9 +369,8 @@ class ReportController extends Controller
     public function create(Request $request): View
     {
         $user = Auth::user();
-        if ($user) {
-            $user->loadMissing(['wilayah.parent']);
-        }
+        abort_unless($user && $user->peran === 'warga', 403, 'Halaman ini khusus untuk peran Warga.');
+        $user->loadMissing(['wilayah.parent']);
 
         // 1. Resolusi Profil Warga & Hierarki Wilayah
         $profil = $this->resolveProfilWarga($user);
@@ -729,6 +728,7 @@ class ReportController extends Controller
             ]);
 
         return $masterAreas
+            ->toBase()
             ->merge($reportedAreas)
             ->filter(fn (array $item): bool => $item['nama'] !== '')
             ->unique(fn (array $item): string => strtolower($item['nama']))
@@ -791,134 +791,9 @@ class ReportController extends Controller
      *
      * @return array<string, mixed>
      */
-    protected function buildReportDetailPayload(Report $report, Collection $kategoris): array
+    protected function buildReportDetailPayload(Report $report, Collection $kategoris, bool $maskReporter = false): array
     {
-        $kategoriMeta = $kategoris->firstWhere('id', $report->kategori_id);
-        $dampakLabels = ['rendah' => 'Ringan', 'sedang' => 'Sedang', 'tinggi' => 'Berat'];
-        $urgensiLabels = ['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi', 'mendesak' => 'Darurat'];
-
-        $photos = $report->lampirans->map(function (Lampiran $lampiran): array {
-            return [
-                'id' => $lampiran->id,
-                'name' => $lampiran->nama_file,
-                'url' => Storage::disk('public')->exists($lampiran->storage_key)
-                    ? asset('storage/'.$lampiran->storage_key)
-                    : null,
-            ];
-        })->filter(fn (array $p): bool => $p['url'] !== null)->values()->all();
-
-        $timeline = [
-            [
-                'timestamp' => $report->created_at->timestamp,
-                'time_label' => $report->created_at->locale('id')->isoFormat('D MMM Y • HH:mm'),
-                'title' => 'Laporan Dikirim',
-                'actor' => $report->pelapor?->nama ?? 'Warga Pelapor',
-                'note' => 'Laporan masuk ke antrean verifikasi pengurus RT.',
-                'tone' => 'emerald',
-            ],
-        ];
-
-        foreach ($report->reviews as $review) {
-            $keputusanText = match ($review->keputusan) {
-                'diterima' => 'Laporan Diverifikasi & Diterima',
-                'ditolak' => 'Laporan Ditolak',
-                'perlu_perbaikan' => 'Perlu Perbaikan Data',
-                'tuntas' => 'Warga Mengonfirmasi Tuntas',
-                'belum_tuntas' => 'Warga Meminta Penanganan Ulang',
-                default => 'Pemeriksaan Pengurus',
-            };
-
-            $timeline[] = [
-                'timestamp' => $review->created_at?->timestamp ?? $report->created_at->timestamp,
-                'time_label' => $review->created_at?->locale('id')->isoFormat('D MMM Y • HH:mm') ?? '-',
-                'title' => $keputusanText,
-                'actor' => $review->pemeriksa?->nama ?? 'Pengurus Lingkungan',
-                'note' => $review->catatan ?: 'Pemeriksaan selesai dicatat.',
-                'tone' => $review->keputusan === 'ditolak' || $review->keputusan === 'belum_tuntas' ? 'amber' : 'blue',
-            ];
-        }
-
-        if ($report->kasus) {
-            $kasus = $report->kasus;
-
-            $timeline[] = [
-                'timestamp' => $kasus->created_at->timestamp,
-                'time_label' => $kasus->created_at->locale('id')->isoFormat('D MMM Y • HH:mm'),
-                'title' => "Ditindaklanjuti dalam Kasus {$kasus->kode}",
-                'actor' => $kasus->koordinator?->nama ?? 'Koordinator Lingkungan',
-                'note' => $kasus->judul,
-                'tone' => 'blue',
-            ];
-
-            foreach ($kasus->penugasans as $penugasan) {
-                $timeline[] = [
-                    'timestamp' => ($penugasan->ditugaskan_at ?? $penugasan->created_at)->timestamp,
-                    'time_label' => ($penugasan->ditugaskan_at ?? $penugasan->created_at)->locale('id')->isoFormat('D MMM Y • HH:mm'),
-                    'title' => 'Petugas Lapangan Ditugaskan',
-                    'actor' => $penugasan->petugas?->nama ?? 'Petugas Lapangan',
-                    'note' => $penugasan->instruksi ?: 'Petugas ditugaskan menuju lokasi.',
-                    'tone' => 'blue',
-                ];
-
-                foreach ($penugasan->progres as $prog) {
-                    $progTitle = match ($prog->jenis) {
-                        'penyelesaian' => 'Penyelesaian Lapangan Dicatat',
-                        'kendala' => 'Kendala Lapangan Dilaporkan',
-                        default => 'Pembaruan Progres Lapangan',
-                    };
-                    $timeline[] = [
-                        'timestamp' => $prog->created_at?->timestamp ?? now()->timestamp,
-                        'time_label' => $prog->created_at?->locale('id')->isoFormat('D MMM Y • HH:mm') ?? '-',
-                        'title' => $progTitle,
-                        'actor' => $prog->pencatat?->nama ?? 'Petugas',
-                        'note' => $prog->catatan,
-                        'tone' => $prog->jenis === 'kendala' ? 'amber' : 'emerald',
-                    ];
-                }
-            }
-
-            foreach ($kasus->reviews as $kasusReview) {
-                if ($kasusReview->laporan_id === $report->id) {
-                    continue;
-                }
-                $timeline[] = [
-                    'timestamp' => $kasusReview->created_at?->timestamp ?? now()->timestamp,
-                    'time_label' => $kasusReview->created_at?->locale('id')->isoFormat('D MMM Y • HH:mm') ?? '-',
-                    'title' => $kasusReview->keputusan === 'tuntas' ? 'Konfirmasi Selesai' : 'Catatan Penanganan Kasus',
-                    'actor' => $kasusReview->pemeriksa?->nama ?? 'Pengurus / Warga',
-                    'note' => $kasusReview->catatan ?: '-',
-                    'tone' => $kasusReview->keputusan === 'belum_tuntas' ? 'amber' : 'emerald',
-                ];
-            }
-        }
-
-        usort($timeline, fn (array $a, array $b): int => $a['timestamp'] <=> $b['timestamp']);
-
-        return [
-            'id' => $report->id,
-            'kode' => $report->kode,
-            'judul' => $report->judul,
-            'uraian' => $report->uraian,
-            'kategori' => $kategoriMeta?->short_name ?? ($report->kategori?->nama ?? 'Umum'),
-            'kategori_full' => $report->kategori?->nama ?? 'Umum',
-            'kategori_warna' => $report->kategori?->warna_peta ?? '#2D6A4F',
-            'lokasi_detail' => $report->lokasi_detail,
-            'blok' => $report->blok,
-            'dampak' => $dampakLabels[$report->dampak] ?? ucfirst($report->dampak),
-            'urgensi' => $urgensiLabels[$report->urgensi] ?? ucfirst($report->urgensi),
-            'status_label' => $report->status_label,
-            'status_badge' => $report->status_badge,
-            'progress_step' => $report->progress_step,
-            'tanggal' => $report->created_at->locale('id')->isoFormat('dddd, D MMMM Y • HH:mm'),
-            'kasus_kode' => $report->kasus?->kode,
-            'kasus_judul' => $report->kasus?->judul,
-            'koordinator' => $report->kasus?->koordinator?->nama,
-            'needs_confirmation' => $report->status_penerimaan === 'diverifikasi'
-                && $report->kasus?->status === 'menunggu_konfirmasi',
-            'confirm_url' => route('warga.laporan.confirm', $report),
-            'photos' => $photos,
-            'timeline' => $timeline,
-        ];
+        return $report->buildDetailPayload($kategoris, $maskReporter);
     }
 
     /**
@@ -928,18 +803,7 @@ class ReportController extends Controller
      */
     protected function resolveMapCenter(Collection $reports): array
     {
-        $withCoords = $reports->filter(fn (Report $r): bool => $r->latitude !== null && $r->longitude !== null);
-        if ($withCoords->isEmpty()) {
-            return [
-                'lat' => self::DEFAULT_CENTER_LAT,
-                'lng' => self::DEFAULT_CENTER_LNG,
-            ];
-        }
-
-        return [
-            'lat' => round((float) $withCoords->avg('latitude'), 6),
-            'lng' => round((float) $withCoords->avg('longitude'), 6),
-        ];
+        return Report::resolveMapCenter($reports);
     }
 
     /**
@@ -949,24 +813,7 @@ class ReportController extends Controller
      */
     protected function resolveRealWorldCoordinates(Report $report): array
     {
-        if ($report->latitude !== null && $report->longitude !== null) {
-            return [
-                'lat' => (float) $report->latitude,
-                'lng' => (float) $report->longitude,
-                'has_exact_gps' => true,
-            ];
-        }
-
-        // Sebaran mikro ~40-180m di sekitar pusat wilayah bila pelapor tidak menyematkan titik GPS spesifik
-        $hash = abs(crc32($report->id.$report->kode));
-        $offsetLat = ((($hash % 21) - 10) * 0.00014);
-        $offsetLng = (((($hash >> 5) % 21) - 10) * 0.00016);
-
-        return [
-            'lat' => round(self::DEFAULT_CENTER_LAT + $offsetLat, 6),
-            'lng' => round(self::DEFAULT_CENTER_LNG + $offsetLng, 6),
-            'has_exact_gps' => false,
-        ];
+        return $report->resolveRealWorldCoordinates();
     }
 
     /**
@@ -976,25 +823,6 @@ class ReportController extends Controller
      */
     protected function getNotifikasiWarga(?User $user, int $limit = 8): array
     {
-        if (! $user) {
-            return [
-                'list' => new Collection,
-                'unread_count' => 0,
-            ];
-        }
-
-        $list = Notifikasi::where('penerima_id', $user->id)
-            ->latest('created_at')
-            ->take($limit)
-            ->get();
-
-        $unreadCount = Notifikasi::where('penerima_id', $user->id)
-            ->whereNull('dibaca_at')
-            ->count();
-
-        return [
-            'list' => $list,
-            'unread_count' => $unreadCount,
-        ];
+        return Notifikasi::forUser($user, $limit);
     }
 }

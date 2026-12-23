@@ -13,7 +13,9 @@ class StoreReportRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::check();
+        $user = Auth::user();
+
+        return $user !== null && ($user->aktif === null || $user->aktif) && $user->peran === 'warga';
     }
 
     /**

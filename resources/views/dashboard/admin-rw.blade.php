@@ -40,8 +40,8 @@
 
         <div class="w-full relative z-10">
             <div class="max-w-lg space-y-3 sm:space-y-3.5">
-                <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#143525] border border-white/70 shadow-2xs">
-                    <span>{{ $tanggalHariIni }} • RW {{ $rwNomor ?? '05' }} / Kelurahan {{ $kelurahan ?? 'Sukamaju' }}</span>
+                <div class="inline-flex items-center max-w-full px-3 py-1 rounded-full bg-white/55 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold text-[#142D21] border border-white/70 shadow-2xs">
+                    <span class="truncate">{{ $tanggalHariIni }} • RW {{ $rwNomor ?? '05' }} / Kel. {{ $kelurahan ?? 'Sukamaju' }}</span>
                 </div>
 
                 <div class="space-y-1">
@@ -322,8 +322,8 @@
     <!-- ================= REKAPITULASI RT & RINGKASAN MASALAH (30 HARI) ================= -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-6">
         <!-- Rekapitulasi per RT -->
-        <div class="clay-card-content p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-4">
+        <div class="clay-card-content p-5 sm:p-6 flex flex-col lg:h-0 lg:min-h-full">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E3DDD1] mb-3 shrink-0">
                 <div>
                     <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Pantauan Wilayah</span>
                     <h3 class="text-[15px] sm:text-lg font-black text-[#122A1E] mt-0.5">Rekapitulasi per RT</h3>
@@ -331,7 +331,7 @@
                 <span class="neu-pill-tag px-2.5 py-1 text-[11px] font-extrabold text-[#1B4332]">{{ $jumlahRt }} RT Terdaftar</span>
             </div>
 
-            <div class="space-y-2.5">
+            <div class="space-y-2.5 max-h-[260px] lg:max-h-none lg:flex-1 overflow-y-auto custom-scrollbar min-h-0 py-1 px-1 -mx-1 lg:pr-1.5">
                 @forelse ($rekapPerRt as $rt)
                     <a href="{{ route('admin-rw.laporan.index', ['rt' => $rt['id']]) }}"
                        class="clay-item-card p-3.5 flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-transform">

@@ -118,7 +118,7 @@
     <!-- =========================================================================
          MAIN VIEWPORT (Identical padding: p-4 sm:p-5 lg:p-6 xl:p-8)
          ========================================================================= -->
-    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 xl:p-8 pb-24 lg:pb-8 flex flex-col justify-between">
+    <main class="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 xl:p-8 pb-28 lg:pb-8 flex flex-col justify-between">
         
         <div>
             <!-- Flash Message Toast Notification -->
@@ -153,7 +153,7 @@
                         <span class="hidden lg:inline">Warga • Lingkungan {{ $kelurahan ?? 'Sukamaju' }}</span>
                     </span>
                     <div class="flex items-center gap-2.5 mt-0.5">
-                        <h2 class="text-[22px] sm:text-2xl xl:text-3xl font-black text-[#122A1E] tracking-tight leading-tight truncate">
+                        <h2 class="text-[22px] sm:text-2xl 2xl:text-3xl font-black text-[#122A1E] tracking-tight leading-tight truncate">
                             @yield('header-title', 'Dashboard Warga')
                         </h2>
                         <!-- RT / RW Neumorphic Pill Badge (Desktop inline with title) -->
@@ -166,119 +166,18 @@
                 </div>
 
                 <!-- Search Form (Full-width row 2 on mobile, inline on desktop) -->
-                <form action="@yield('search-action', route('warga.dashboard'))" method="GET" class="order-3 lg:order-2 relative w-full lg:w-52 xl:w-64 shrink-0 m-0">
-                    <div class="neu-search-input flex items-center px-3.5 py-2">
-                        <svg class="w-3.5 h-3.5 text-[#73877C] shrink-0 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input type="text"
-                               name="q"
-                               id="dashboard-search"
-                               value="{{ $search ?? '' }}"
-                               placeholder="@yield('search-placeholder', 'Cari laporan...')"
-                               class="w-full bg-transparent border-0 p-0 text-xs text-[#122A1E] placeholder-[#798D82] focus:outline-none focus:ring-0">
-                        @if (!empty($search))
-                            <a href="@yield('search-action', route('warga.dashboard'))" class="text-xs text-[#798D82] hover:text-[#122A1E] ml-1.5" title="Hapus pencarian">✕</a>
-                        @endif
-                    </div>
-                </form>
+                <x-header-search :action="trim($__env->yieldContent('search-action', route('warga.dashboard')))"
+                                 :placeholder="trim($__env->yieldContent('search-placeholder', 'Cari laporan...'))"
+                                 :search="$search ?? ''" />
 
                 <!-- Notification & Profile Actions (Top-right on both mobile & desktop) -->
                 <div class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
-                    <div class="relative" id="notification-dropdown-container">
-                        <button type="button" 
-                                id="notification-toggle-btn"
-                                onclick="toggleNotificationDropdown(event)" 
-                                class="clay-pill w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#245640] relative shrink-0 transition-transform active:scale-95" 
-                                title="Pemberitahuan"
-                                aria-label="Pemberitahuan"
-                                aria-expanded="false">
-                            <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                            <span id="notification-unread-dot" class="{{ ($unreadNotifikasiCount ?? 0) > 0 ? '' : 'hidden' }} absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#1B4332] ring-2 ring-white"></span>
-                        </button>
-
-                        <!-- Notification Dropdown Menu -->
-                        <div id="notification-dropdown-menu"
-                             data-clay-dropdown
-                             data-clay-trigger="notification-toggle-btn"
-                             class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] clay-card-content p-3 sm:p-4 z-[1100] shadow-2xl border border-white/95 text-left">
-                            <div class="flex items-center justify-between pb-3 border-b border-[#E3DDD1]">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-sm font-black text-[#122A1E]">Pemberitahuan</h3>
-                                    <span id="notification-unread-badge" class="{{ ($unreadNotifikasiCount ?? 0) > 0 ? '' : 'hidden' }} px-2 py-0.5 rounded-full bg-[#1B4332] text-white text-[10px] font-black">
-                                        {{ $unreadNotifikasiCount ?? 0 }} baru
-                                    </span>
-                                </div>
-                                @if (($unreadNotifikasiCount ?? 0) > 0)
-                                    <button type="button" 
-                                            id="btn-mark-all-read"
-                                            onclick="markAllNotificationsAsRead()"
-                                            class="text-[11px] font-bold text-[#245640] hover:text-[#122A1E] transition-colors">
-                                        Tandai semua dibaca
-                                    </button>
-                                @endif
-                            </div>
-
-                            <div id="notification-list" class="my-2 max-h-72 sm:max-h-80 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                                @forelse ($notifikasis ?? [] as $notif)
-                                    <div id="notif-item-{{ $notif->id }}" 
-                                         onclick="markNotificationAsRead('{{ $notif->id }}')"
-                                         class="clay-item-card p-2.5 sm:p-3 flex items-start gap-2.5 cursor-pointer transition-all hover:-translate-y-0.5 {{ $notif->isUnread() ? 'bg-[#FCFAF5] border-l-4 border-l-[#1B4332]' : 'opacity-85' }}">
-                                        
-                                        @if ($notif->pengumuman_id)
-                                            <div class="clay-icon-amber w-8 h-8 flex items-center justify-center text-[#B45309] shrink-0">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                                </svg>
-                                            </div>
-                                        @elseif ($notif->kasus_id)
-                                            <div class="clay-icon-blue w-8 h-8 flex items-center justify-center text-[#1D4ED8] shrink-0">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                </svg>
-                                            </div>
-                                        @else
-                                            <div class="clay-icon-mint w-8 h-8 flex items-center justify-center text-[#1B4332] shrink-0">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                </svg>
-                                            </div>
-                                        @endif
-
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center justify-between gap-1">
-                                                <h4 class="text-xs font-black text-[#122A1E] truncate">{{ $notif->judul }}</h4>
-                                                @if ($notif->isUnread())
-                                                    <span id="notif-dot-{{ $notif->id }}" class="w-2 h-2 rounded-full bg-[#1B4332] shrink-0"></span>
-                                                @endif
-                                            </div>
-                                            <p class="text-[11px] text-[#55695D] line-clamp-2 mt-0.5 leading-snug">{{ $notif->pesan }}</p>
-                                            <span class="block text-[10px] text-[#7C8F83] font-medium mt-1">
-                                                {{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="py-8 text-center flex flex-col items-center justify-center text-[#6A7F73]">
-                                        <div class="w-10 h-10 rounded-2xl bg-[#E8F1EB]/60 flex items-center justify-center text-[#558269] mb-2 shadow-sm border border-white">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                            </svg>
-                                        </div>
-                                        <p class="text-xs font-bold text-[#142D21]">Belum ada pemberitahuan</p>
-                                        <p class="text-[11px] text-[#718579] mt-0.5">Pembaruan laporan & pengumuman akan muncul di sini</p>
-                                    </div>
-                                @endforelse
-                            </div>
-
-                            <div class="pt-2 border-t border-[#E3DDD1] flex items-center justify-between text-[10px] text-[#6A7F73]">
-                                <span>Lingkungan Sukamaju</span>
-                                <span class="font-bold text-[#245640]">RT {{ $rtNomor ?? '02' }} / RW {{ $rwNomor ?? '05' }}</span>
-                            </div>
-                        </div>
-                    </div>
+                    <x-notification-dropdown
+                        :user="$user ?? Auth::user()"
+                        :notifikasis="$notifikasis ?? []"
+                        :unread-count="$unreadNotifikasiCount ?? 0"
+                        empty-subtitle="Pembaruan laporan & pengumuman akan muncul di sini"
+                        :footer-label="'RT ' . ($rtNomor ?? '02') . ' / RW ' . ($rwNomor ?? '05')" />
 
                     <!-- User Profile Dropdown Toggle -->
                     <div class="relative" id="profile-dropdown-container">
@@ -666,68 +565,6 @@
         }
     });
 
-    function markNotificationAsRead(id) {
-        const dot = document.getElementById('notif-dot-' + id);
-        const item = document.getElementById('notif-item-' + id);
-
-        if (dot) dot.remove();
-        if (item) {
-            item.classList.remove('border-l-4', 'border-l-[#1B4332]', 'bg-[#FCFAF5]');
-            item.classList.add('opacity-85');
-        }
-
-        fetch('/notifikasi/' + id + '/baca', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        }).then(response => response.json())
-          .then(data => {
-              if (data && data.success) {
-                  const badge = document.getElementById('notification-unread-badge');
-                  const topDot = document.getElementById('notification-unread-dot');
-                  if (badge) {
-                      let count = parseInt(badge.textContent) || 0;
-                      if (count > 1) {
-                          badge.textContent = (count - 1) + ' baru';
-                      } else {
-                          badge.classList.add('hidden');
-                          if (topDot) topDot.classList.add('hidden');
-                          const btnMarkAll = document.getElementById('btn-mark-all-read');
-                          if (btnMarkAll) btnMarkAll.remove();
-                      }
-                  }
-              }
-          }).catch(err => console.error(err));
-    }
-
-    function markAllNotificationsAsRead() {
-        const topDot = document.getElementById('notification-unread-dot');
-        const badge = document.getElementById('notification-unread-badge');
-        const btnMarkAll = document.getElementById('btn-mark-all-read');
-
-        if (topDot) topDot.classList.add('hidden');
-        if (badge) badge.classList.add('hidden');
-        if (btnMarkAll) btnMarkAll.remove();
-
-        document.querySelectorAll('[id^="notif-dot-"]').forEach(el => el.remove());
-        document.querySelectorAll('[id^="notif-item-"]').forEach(el => {
-            el.classList.remove('border-l-4', 'border-l-[#1B4332]', 'bg-[#FCFAF5]');
-            el.classList.add('opacity-85');
-        });
-
-        fetch('{{ route("notifikasi.baca-semua") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            }
-        }).catch(err => console.error(err));
-    }
-
     if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', function() {
             const bottomBar = document.querySelector('nav.neu-bottom-bar');
@@ -743,6 +580,4 @@
         });
     }
 </script>
-
-@stack('scripts')
 @endsection

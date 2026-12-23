@@ -27,9 +27,8 @@ class PengumumanController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        if ($user) {
-            $user->loadMissing(['wilayah.parent']);
-        }
+        abort_unless($user && in_array($user->peran, ['warga', 'petugas'], true), 403, 'Halaman ini khusus untuk peran Warga dan Petugas.');
+        $user->loadMissing(['wilayah.parent']);
 
         $profil = $this->resolveProfilWarga($user);
 
@@ -40,6 +39,10 @@ class PengumumanController extends Controller
         $rwWilayahId = $user?->wilayah?->tingkat === 'rw'
             ? $user->wilayah->id
             : ($user?->wilayah?->parent_id ?? Wilayah::where('tingkat', 'rw')->value('id'));
+
+        $rtScopeIds = $user->peran === 'petugas' && $rwWilayahId
+            ? Wilayah::where('parent_id', $rwWilayahId)->where('tingkat', 'rt')->pluck('id')->all()
+            : array_values(array_filter([$rtWilayahId]));
 
         $scope = (string) $request->query('scope', 'semua');
         if (! in_array($scope, ['semua', 'rt', 'rw'], true)) {
@@ -53,9 +56,9 @@ class PengumumanController extends Controller
 
         $search = trim((string) $request->query('q', ''));
 
-        $allWilayahIds = array_values(array_filter([$rtWilayahId, $rwWilayahId]));
+        $allWilayahIds = array_values(array_unique(array_filter(array_merge($rtScopeIds, [$rwWilayahId]))));
         $scopedWilayahIds = match ($scope) {
-            'rt' => array_values(array_filter([$rtWilayahId])),
+            'rt' => $rtScopeIds,
             'rw' => array_values(array_filter([$rwWilayahId])),
             default => $allWilayahIds,
         };
@@ -88,7 +91,7 @@ class PengumumanController extends Controller
             ->orderByRaw("CASE jenis WHEN 'darurat' THEN 0 ELSE 1 END")
             ->latest('terbit_at')
             ->latest('created_at')
-            ->paginate(8)
+            ->paginate($perPage = $this->resolvePerPage($request))
             ->withQueryString();
 
         // 3. Susun payload detail baca lengkap untuk modal
@@ -117,12 +120,16 @@ class PengumumanController extends Controller
 
         return view('dashboard.pengumuman', array_merge($profil, [
             'user' => $user,
+            'layout' => $user->peran === 'petugas' ? 'layouts.petugas' : 'layouts.warga',
+            'contentSection' => $user->peran === 'petugas' ? 'petugas-content' : 'warga-content',
+            'pengumumanRoute' => $user->peran === 'petugas' ? 'petugas.pengumuman.index' : 'warga.pengumuman.index',
             'pengumumans' => $pengumumans,
             'pengumumanDetailMap' => $pengumumanDetailMap,
             'tabCounts' => $tabCounts,
             'scope' => $scope,
             'activeJenis' => $activeJenis,
             'search' => $search,
+            'perPage' => $perPage,
             'totalLaporanSaya' => $totalLaporanSaya,
             'notifikasis' => $notifikasiData['list'],
             'unreadNotifikasiCount' => $notifikasiData['unread_count'],
@@ -183,25 +190,6 @@ class PengumumanController extends Controller
      */
     protected function getNotifikasiWarga(?User $user, int $limit = 8): array
     {
-        if (! $user) {
-            return [
-                'list' => new Collection,
-                'unread_count' => 0,
-            ];
-        }
-
-        $list = Notifikasi::where('penerima_id', $user->id)
-            ->latest('created_at')
-            ->take($limit)
-            ->get();
-
-        $unreadCount = Notifikasi::where('penerima_id', $user->id)
-            ->whereNull('dibaca_at')
-            ->count();
-
-        return [
-            'list' => $list,
-            'unread_count' => $unreadCount,
-        ];
+        return Notifikasi::forUser($user, $limit);
     }
 }

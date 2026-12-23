@@ -118,6 +118,18 @@
     border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
+/* Mobile Bottom Sheet override: flush bottom corners & clean shadow on dark backdrop */
+@media (max-width: 1023px) {
+    .clay-drawer-sheet {
+        border-radius: 28px 28px 0 0;
+        border-bottom: none;
+        box-shadow: 
+            0 -12px 36px rgba(0, 0, 0, 0.28),
+            inset 0 3px 6px rgba(255, 255, 255, 0.95);
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+}
+
 /* Input Fields: Sunken / Debossed Neumorphic Well with Clay Inset Volume */
 .clay-input {
     background-color: #E5E1D7;
@@ -142,6 +154,7 @@
 /* Action Button: Tactile Extruded Clay Button (with realistic physical press) */
 .clay-btn-green {
     background: linear-gradient(145deg, #275D46 0%, #18412F 100%);
+    color: #FFFFFF;
     border-radius: 18px;
     box-shadow: 
         0 12px 24px -4px rgba(21, 55, 39, 0.45),
@@ -325,6 +338,48 @@
         inset -3px -3px 7px rgba(255, 255, 255, 0.95),
         0 0 0 3px rgba(36, 86, 64, 0.25);
     border-color: rgba(36, 86, 64, 0.4);
+}
+
+textarea.neu-search-input {
+    border-radius: 16px;
+    resize: none;
+}
+
+/* Custom Styled Dropdowns (<select>) across all roles */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #E2DDD2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231B4332' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 0.95rem 0.95rem;
+    padding-right: 2.35rem !important;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+select:hover:not(:disabled) {
+    background-color: #DDD7CA;
+    border-color: rgba(27, 67, 50, 0.25);
+}
+
+select:focus {
+    outline: none;
+    background-color: #DDD8CC;
+    box-shadow:
+        inset 4px 4px 9px rgba(145, 135, 120, 0.55),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.95),
+        0 0 0 3px rgba(36, 86, 64, 0.25);
+    border-color: rgba(36, 86, 64, 0.4);
+}
+
+select option {
+    background-color: #FAF6F0;
+    color: #122A1E;
+    font-weight: 600;
+    padding: 0.5rem;
 }
 
 /* Active Menu Item: Puffy Dark Green Clay Pill */
@@ -516,9 +571,7 @@
 
 /* Mobile Bottom Navigation Dock */
 .neu-bottom-bar {
-    background: rgba(248, 246, 241, 0.95);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: #F8F6F1;
     border-top: 1.5px solid rgba(255, 255, 255, 0.95);
     box-shadow: 0 -10px 28px rgba(175, 165, 150, 0.25);
 }
@@ -579,6 +632,31 @@
         0 12px 24px -4px rgba(135, 120, 100, 0.25),
         0 4px 8px -2px rgba(0, 0, 0, 0.08),
         -4px -4px 12px rgba(255, 255, 255, 0.95);
+}
+
+.clay-card-content:has([data-clay-dropdown]:not(.hidden)),
+.clay-item-card:has([data-clay-dropdown]:not(.hidden)),
+tr:has([data-clay-dropdown]:not(.hidden)) {
+    position: relative;
+    z-index: 60;
+    transform: none;
+}
+
+.leaflet-tooltip.tuntas-map-tooltip {
+    width: max-content;
+    max-width: 240px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.35;
+    border-radius: 14px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #122A1E;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #ffffff;
+    box-shadow: 0 8px 20px rgba(18, 42, 30, 0.16);
 }
 
 /* Sunken Tip Note Box */

@@ -185,10 +185,71 @@ class AdminRwDashboardTest extends TestCase
         $pengumuman = Pengumuman::where('judul', 'Kerja Bakti Serentak RW 05')->first();
         $this->assertNotNull($pengumuman);
 
+        $this->actingAs($this->adminRw)->put(route('admin-rw.pengumuman.update', $pengumuman), [
+            'judul' => 'Kerja Bakti Serentak RW 05 (Revisi)',
+            'jenis' => 'darurat',
+            'isi' => 'Wajib membawa alat kebersihan masing-masing.',
+        ])->assertRedirect(route('admin-rw.pengumuman.index'));
+
+        $this->assertDatabaseHas('pengumumans', [
+            'id' => $pengumuman->id,
+            'judul' => 'Kerja Bakti Serentak RW 05 (Revisi)',
+            'jenis' => 'darurat',
+        ]);
+
         $this->actingAs($this->adminRw)
             ->delete(route('admin-rw.pengumuman.destroy', $pengumuman))
             ->assertRedirect(route('admin-rw.pengumuman.index'));
 
         $this->assertDatabaseMissing('pengumumans', ['id' => $pengumuman->id]);
+    }
+
+    public function test_admin_rw_can_manage_and_promote_petugas(): void
+    {
+        $this->actingAs($this->adminRw)
+            ->get(route('admin-rw.petugas.index'))
+            ->assertOk()
+            ->assertSee($this->petugas->nama);
+
+        // Tambah petugas baru
+        $this->actingAs($this->adminRw)->post(route('admin-rw.petugas.store'), [
+            'nama' => 'Petugas Baru RW',
+            'email' => 'petugas.baru@tuntas.id',
+            'telepon' => '081234560000',
+        ])->assertRedirect(route('admin-rw.petugas.index'));
+
+        $petugasBaru = User::where('email', 'petugas.baru@tuntas.id')->first();
+        $this->assertNotNull($petugasBaru);
+        $this->assertSame('petugas', $petugasBaru->peran);
+        $this->assertSame($this->adminRw->wilayah_id, $petugasBaru->wilayah_id);
+
+        // Angkat warga menjadi petugas
+        $this->actingAs($this->adminRw)->post(route('admin-rw.petugas.promote'), [
+            'warga_id' => $this->warga->id,
+        ])->assertRedirect(route('admin-rw.petugas.index'));
+
+        $this->warga->refresh();
+        $this->assertSame('petugas', $this->warga->peran);
+        $this->assertSame($this->adminRw->wilayah_id, $this->warga->wilayah_id);
+
+        // Nonaktifkan petugas
+        $this->actingAs($this->adminRw)
+            ->patch(route('admin-rw.petugas.toggle', $petugasBaru))
+            ->assertRedirect(route('admin-rw.petugas.index'));
+
+        $petugasBaru->refresh();
+        $this->assertFalse((bool) $petugasBaru->aktif);
+    }
+
+    public function test_admin_rw_can_promote_warga_from_warga_page(): void
+    {
+        $this->actingAs($this->adminRw)
+            ->patch(route('admin-rw.warga.promote-petugas', $this->warga))
+            ->assertRedirect(route('admin-rw.warga.index'));
+
+        $this->warga->refresh();
+        $this->assertSame('petugas', $this->warga->peran);
+        $this->assertSame($this->adminRw->wilayah_id, $this->warga->wilayah_id);
+        $this->assertTrue((bool) $this->warga->aktif);
     }
 }

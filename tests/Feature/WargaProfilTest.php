@@ -128,15 +128,34 @@ class WargaProfilTest extends TestCase
     {
         $response = $this->actingAs($this->warga)->put(route('warga.profil.password'), [
             'current_password' => 'password123',
-            'password' => 'rahasiaBaru99',
-            'password_confirmation' => 'rahasiaBaru99',
+            'password' => 'RahasiaBaru#99',
+            'password_confirmation' => 'RahasiaBaru#99',
         ]);
 
         $response->assertRedirect(route('warga.profil.index'));
         $response->assertSessionHas('success');
 
         $this->warga->refresh();
-        $this->assertTrue(Hash::check('rahasiaBaru99', $this->warga->password));
+        $this->assertTrue(Hash::check('RahasiaBaru#99', $this->warga->password));
+    }
+
+    public function test_password_update_rejects_weak_passwords_without_uppercase_number_or_symbol(): void
+    {
+        foreach (['lemah123', 'Lemah123', 'LemahSandi#', 'lemaH#1'] as $weakPassword) {
+            $response = $this->actingAs($this->warga)
+                ->from(route('warga.profil.index'))
+                ->put(route('warga.profil.password'), [
+                    'current_password' => 'password123',
+                    'password' => $weakPassword,
+                    'password_confirmation' => $weakPassword,
+                ]);
+
+            $response->assertRedirect(route('warga.profil.index'));
+            $response->assertSessionHasErrors('password', null, 'passwordUpdate');
+        }
+
+        $this->warga->refresh();
+        $this->assertTrue(Hash::check('password123', $this->warga->password));
     }
 
     public function test_password_update_rejects_wrong_current_password(): void

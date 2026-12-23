@@ -1,18 +1,18 @@
-@extends('layouts.warga')
+@extends($layout ?? 'layouts.warga')
 
 @section('title', 'Pengumuman — TUNTAS')
 @section('header-title', 'Pengumuman')
-@section('search-action', route('warga.pengumuman.index'))
+@section('search-action', route($pengumumanRoute ?? 'warga.pengumuman.index'))
 @section('search-placeholder', 'Cari pengumuman RT atau RW...')
 
-@section('warga-content')
+@section($contentSection ?? 'warga-content')
 @php
     $filterJenisTabs = [
-        'semua' => ['label' => 'Semua', 'count' => $tabCounts['semua'] ?? 0, 'dot' => null],
-        'darurat' => ['label' => 'Darurat', 'count' => $tabCounts['darurat'] ?? 0, 'dot' => 'bg-[#DC2626]'],
-        'informasi' => ['label' => 'Informasi', 'count' => $tabCounts['informasi'] ?? 0, 'dot' => 'bg-[#2D6A4F]'],
-        'kegiatan' => ['label' => 'Kegiatan', 'count' => $tabCounts['kegiatan'] ?? 0, 'dot' => 'bg-[#D97706]'],
-        'imbauan' => ['label' => 'Imbauan', 'count' => $tabCounts['imbauan'] ?? 0, 'dot' => 'bg-[#0284C7]'],
+        'semua' => ['label' => 'Semua', 'count' => $tabCounts['semua'] ?? 0],
+        'darurat' => ['label' => 'Darurat', 'count' => $tabCounts['darurat'] ?? 0],
+        'informasi' => ['label' => 'Informasi', 'count' => $tabCounts['informasi'] ?? 0],
+        'kegiatan' => ['label' => 'Kegiatan', 'count' => $tabCounts['kegiatan'] ?? 0],
+        'imbauan' => ['label' => 'Imbauan', 'count' => $tabCounts['imbauan'] ?? 0],
     ];
 
     $scopeTabs = [
@@ -36,7 +36,7 @@
             @foreach ($scopeTabs as $scopeKey => $scopeLabel)
                 @php
                     $isScopeActive = $scope === $scopeKey;
-                    $scopeUrl = route('warga.pengumuman.index', array_filter([
+                    $scopeUrl = route($pengumumanRoute ?? 'warga.pengumuman.index', array_filter([
                         'scope' => $scopeKey !== 'semua' ? $scopeKey : null,
                         'jenis' => $activeJenis !== 'semua' ? $activeJenis : null,
                         'q' => $search !== '' ? $search : null,
@@ -51,12 +51,12 @@
     </section>
 
     <!-- ================= SINGLE-ROW CLAY CATEGORY TABS RAIL ================= -->
-    <section aria-label="Filter kategori pengumuman">
+    <section aria-label="Filter kategori pengumuman" class="flex flex-wrap items-center justify-between gap-3">
         <div class="clay-sunken-note p-1.5 inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar">
             @foreach ($filterJenisTabs as $jenisKey => $tabMeta)
                 @php
                     $isActiveTab = $activeJenis === $jenisKey;
-                    $tabUrl = route('warga.pengumuman.index', array_filter([
+                    $tabUrl = route($pengumumanRoute ?? 'warga.pengumuman.index', array_filter([
                         'scope' => $scope !== 'semua' ? $scope : null,
                         'jenis' => $jenisKey !== 'semua' ? $jenisKey : null,
                         'q' => $search !== '' ? $search : null,
@@ -64,9 +64,6 @@
                 @endphp
                 <a href="{{ $tabUrl }}"
                    class="shrink-0 px-3.5 py-2 rounded-2xl inline-flex items-center gap-2 text-xs font-bold transition-all {{ $isActiveTab ? 'clay-nav-active shadow-sm' : 'text-[#44594D] hover:text-[#122A1E] hover:bg-white/50' }}">
-                    @if ($tabMeta['dot'])
-                        <span class="w-2 h-2 rounded-full {{ $isActiveTab ? 'bg-white/90' : $tabMeta['dot'] }}"></span>
-                    @endif
                     <span>{{ $tabMeta['label'] }}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold leading-none {{ $isActiveTab ? 'bg-white/20 text-white' : ($jenisKey === 'darurat' && $tabMeta['count'] > 0 ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#EAE4D8] text-[#142D21]') }}">
                         {{ $tabMeta['count'] }}
@@ -74,12 +71,14 @@
                 </a>
             @endforeach
         </div>
+
+        <x-per-page-dropdown :per-page="$perPage ?? 10" id="pengumuman-warga-per-page" />
     </section>
 
     <!-- ================= CALLOUT BANNER: PERINGATAN DARURAT ================= -->
     @if (($tabCounts['darurat'] ?? 0) > 0 && $activeJenis !== 'darurat')
         @php
-            $daruratFilterUrl = route('warga.pengumuman.index', array_filter([
+            $daruratFilterUrl = route($pengumumanRoute ?? 'warga.pengumuman.index', array_filter([
                 'scope' => $scope !== 'semua' ? $scope : null,
                 'jenis' => 'darurat',
                 'q' => $search !== '' ? $search : null,
@@ -125,7 +124,7 @@
             </div>
 
             @if ($activeJenis !== 'semua' || $scope !== 'semua' || $search !== '')
-                <a href="{{ route('warga.pengumuman.index') }}"
+                <a href="{{ route($pengumumanRoute ?? 'warga.pengumuman.index') }}"
                    class="clay-pill px-3.5 py-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1B4332] self-start sm:self-auto">
                     <span>Reset Filter</span>
                     <span>✕</span>
@@ -156,8 +155,7 @@
                                         <span>{{ $badge['label'] }}</span>
                                     </span>
 
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/80 text-[#30483C] border border-[#E3DDD1]">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/80 text-[#30483C] border border-[#E3DDD1]">
                                         <span>{{ $detail['wilayah_label'] ?? 'Lingkungan' }}</span>
                                     </span>
                                 </div>
@@ -181,8 +179,12 @@
                         <!-- Bottom Meta & Action -->
                         <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#E3DDD1]/80">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-8 h-8 rounded-xl bg-[#EFECE5] border border-white/80 text-[#1B4332] font-black text-[11px] flex items-center justify-center shrink-0">
-                                    {{ $pembuatInitials }}
+                                <div class="w-8 h-8 rounded-full overflow-hidden bg-[#EFECE5] border border-white/80 text-[#1B4332] font-black text-[11px] flex items-center justify-center shrink-0">
+                                    @if (!empty($item->pembuat?->foto_profil_url))
+                                        <img src="{{ $item->pembuat->foto_profil_url }}" alt="{{ $pembuatNama }}" class="w-full h-full object-cover">
+                                    @else
+                                        {{ $pembuatInitials }}
+                                    @endif
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs font-bold text-[#142D21] truncate">{{ $pembuatNama }}</p>
@@ -205,24 +207,8 @@
 
             <!-- Pagination -->
             @if ($pengumumans->hasPages())
-                <div class="mt-6 pt-4 border-t border-[#E3DDD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p class="text-xs text-[#60776C]">
-                        Menampilkan <span class="font-bold text-[#122A1E]">{{ $pengumumans->firstItem() }}–{{ $pengumumans->lastItem() }}</span>
-                        dari <span class="font-bold text-[#122A1E]">{{ $pengumumans->total() }}</span> pengumuman
-                    </p>
-                    <div class="flex items-center gap-2">
-                        @if ($pengumumans->onFirstPage())
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#8A9C92] bg-[#EAE4D8] cursor-not-allowed">Sebelumnya</span>
-                        @else
-                            <a href="{{ $pengumumans->previousPageUrl() }}" class="clay-pill px-4 py-1.5 text-xs font-bold text-[#1B4332]">Sebelumnya</a>
-                        @endif
-
-                        @if ($pengumumans->hasMorePages())
-                            <a href="{{ $pengumumans->nextPageUrl() }}" class="clay-btn-green px-4 py-1.5 text-xs font-bold text-white">Berikutnya</a>
-                        @else
-                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#8A9C92] bg-[#EAE4D8] cursor-not-allowed">Berikutnya</span>
-                        @endif
-                    </div>
+                <div class="mt-6 pt-4 border-t border-[#E3DDD1]">
+                    {{ $pengumumans->links() }}
                 </div>
             @endif
         @else
@@ -241,7 +227,7 @@
                     <p class="text-xs sm:text-sm text-[#6B8074] mt-1 max-w-sm">
                         Coba ubah tab kategori, pilih cakupan RT/RW lain, atau hapus kata kunci pencarian Anda.
                     </p>
-                    <a href="{{ route('warga.pengumuman.index') }}"
+                    <a href="{{ route($pengumumanRoute ?? 'warga.pengumuman.index') }}"
                        class="clay-pill px-5 py-2.5 mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#1B4332]">
                         <span>Tampilkan Semua Pengumuman</span>
                     </a>
@@ -262,7 +248,7 @@
      INTERACTIVE ANNOUNCEMENT READER MODAL (CLAYMORPHISM)
      ========================================================================= -->
 <div id="pengumuman-detail-modal"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-[#122A1E]/45 backdrop-blur-xs"
+     class="fixed inset-0 z-[1200] hidden items-center justify-center p-3 sm:p-6 bg-[#122A1E]/45 backdrop-blur-xs"
      role="dialog"
      aria-modal="true"
      aria-labelledby="modal-pengumuman-judul">

@@ -31,7 +31,7 @@
             </div>
             <button type="button"
                     data-close-foto-modal
-                    class="w-8 h-8 rounded-full bg-[#EFECE5] hover:bg-[#E3DDD1] text-[#142D21] text-sm font-black flex items-center justify-center transition-colors cursor-pointer"
+                    class="w-8 h-8 shrink-0 rounded-full bg-[#EFECE5] hover:bg-[#E3DDD1] text-[#142D21] text-sm font-black flex items-center justify-center transition-colors cursor-pointer"
                     aria-label="Tutup">
                 ✕
             </button>
@@ -39,79 +39,46 @@
 
         <!-- Body -->
         <div class="p-5 space-y-4">
-            <!-- Segmented Mode Switcher -->
-            <div class="clay-sunken-note p-1 grid grid-cols-2 gap-1 rounded-2xl">
-                <button type="button"
-                        id="{{ $modalId }}-tab-storage"
-                        class="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer clay-nav-active shadow-xs inline-flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                    </svg>
-                    <span>Penyimpanan</span>
-                </button>
-                <button type="button"
-                        id="{{ $modalId }}-tab-camera"
-                        class="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-[#44594D] hover:text-[#122A1E] inline-flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Ambil Kamera</span>
-                </button>
-            </div>
+            <input type="file" id="{{ $modalId }}-camera-input" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-only">
 
-            <!-- Panel 1: Penyimpanan (Drag & Drop) -->
-            <div id="{{ $modalId }}-panel-storage" class="space-y-3">
-                <div id="{{ $modalId }}-dropzone"
-                     tabindex="0"
+            <div id="{{ $modalId }}-dropzone"
+                 class="clay-upload-dropzone p-6 sm:p-7 flex flex-col items-center justify-center text-center transition-all">
+                <div id="{{ $modalId }}-icon-trigger"
                      role="button"
-                     aria-label="Seret dan lepas foto di sini atau klik untuk memilih file"
-                     class="clay-upload-dropzone p-7 flex flex-col items-center justify-center text-center cursor-pointer transition-all">
-                    <div class="clay-pill w-12 h-12 flex items-center justify-center text-[#1B4332] mb-3">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                    <p class="text-xs sm:text-sm font-extrabold text-[#122A1E]">
-                        Seret &amp; lepas foto ke sini
-                    </p>
-                    <p class="text-[11px] text-[#52645B] mt-1">
-                        atau <span class="font-bold text-[#1B4332] underline underline-offset-2">klik untuk pilih dari perangkat</span>
-                    </p>
-                    <span class="mt-3 px-2.5 py-0.5 rounded-full bg-white/70 border border-[#DFDAD0] text-[10px] font-semibold text-[#60776C]">
-                        JPG, PNG, atau WebP • Maksimal 2 MB
-                    </span>
+                     tabindex="0"
+                     aria-label="Pilih foto dari perangkat"
+                     class="clay-pill w-12 h-12 flex items-center justify-center text-[#1B4332] mb-3 cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
                 </div>
-            </div>
 
-            <!-- Panel 2: Ambil Kamera (Langsung Kamera Perangkat) -->
-            <div id="{{ $modalId }}-panel-camera" class="hidden space-y-3">
-                <input type="file" id="{{ $modalId }}-camera-fallback" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-only">
-                <div id="{{ $modalId }}-fallback-wrap" class="clay-upload-dropzone p-7 text-center space-y-3">
-                    <div class="clay-pill w-12 h-12 mx-auto flex items-center justify-center text-[#1B4332]">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                <h4 class="font-extrabold text-xs sm:text-sm text-[#142D21]">
+                    Pilih, seret, atau ambil foto profil
+                </h4>
+                <p class="text-[11px] text-[#63796E] mt-1 font-medium">
+                    JPG, PNG, atau WebP • Maksimal 2 MB
+                </p>
+
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                    <button type="button"
+                            id="{{ $modalId }}-btn-gallery"
+                            class="clay-pill px-4 py-2 inline-flex items-center gap-2 text-xs font-bold text-[#1B4332] cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-extrabold text-[#122A1E]">Ambil Foto dengan Kamera</p>
-                        <p class="text-[11px] text-[#52645B] mt-1 leading-relaxed">
-                            Ketuk tombol di bawah untuk langsung membuka kamera perangkat Anda.
-                        </p>
-                    </div>
-                    <div class="pt-1">
-                        <label for="{{ $modalId }}-camera-fallback" class="clay-btn-green px-5 py-2.5 text-xs font-bold text-white inline-flex items-center gap-2 cursor-pointer shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <span>Buka Kamera Perangkat</span>
-                        </label>
-                    </div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/70 border border-[#DFDAD0] text-[10px] font-semibold text-[#60776C]">
-                        JPG, PNG, atau WebP • Maksimal 2 MB
-                    </span>
+                        <span>Pilih dari Galeri</span>
+                    </button>
+
+                    <button type="button"
+                            id="{{ $modalId }}-btn-camera"
+                            class="clay-btn-green px-4 py-2 inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <circle cx="12" cy="13" r="3" />
+                        </svg>
+                        <span>Ambil Foto Kamera</span>
+                    </button>
                 </div>
             </div>
 
@@ -148,16 +115,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const autoSubmitFormId = @json($autoSubmitId);
     const triggerIds = {!! $triggersJson !!};
 
-    const tabStorage = document.getElementById(@json($modalId . '-tab-storage'));
-    const tabCamera = document.getElementById(@json($modalId . '-tab-camera'));
-    const panelStorage = document.getElementById(@json($modalId . '-panel-storage'));
-    const panelCamera = document.getElementById(@json($modalId . '-panel-camera'));
     const dropzone = document.getElementById(@json($modalId . '-dropzone'));
-    const fallbackInput = document.getElementById(@json($modalId . '-camera-fallback'));
+    const iconTrigger = document.getElementById(@json($modalId . '-icon-trigger'));
+    const galleryBtn = document.getElementById(@json($modalId . '-btn-gallery'));
+    const cameraBtn = document.getElementById(@json($modalId . '-btn-camera'));
+    const cameraInput = document.getElementById(@json($modalId . '-camera-input'));
     const modalError = document.getElementById(@json($modalId . '-error'));
     const hapusBtn = document.getElementById(@json($modalId . '-btn-hapus'));
 
     let tempObjectUrl = null;
+    let isInternalFotoChange = false;
 
     const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     const ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
@@ -187,20 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return '';
     };
 
-    const switchTab = (mode, triggerCameraPicker = false) => {
-        showError('');
-        const isCam = mode === 'camera';
-        if (panelStorage) panelStorage.classList.toggle('hidden', isCam);
-        if (panelCamera) panelCamera.classList.toggle('hidden', !isCam);
-        if (tabStorage && tabCamera) {
-            tabStorage.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCam ? 'text-[#44594D] hover:text-[#122A1E]' : 'clay-nav-active shadow-xs');
-            tabCamera.className = 'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ' + (isCam ? 'clay-nav-active shadow-xs' : 'text-[#44594D] hover:text-[#122A1E]');
-        }
-        if (isCam && triggerCameraPicker && fallbackInput) {
-            fallbackInput.click();
-        }
-    };
-
     const closeModal = () => {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -212,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openModal = () => {
-        switchTab('storage');
+        showError('');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.body.classList.add('overflow-hidden');
@@ -249,7 +202,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 // ignore if DataTransfer unsupported
             }
         }
-        if (hapusInput) hapusInput.value = '0';
+        if (hapusInput) {
+            hapusInput.value = '0';
+        }
         if (tempObjectUrl) URL.revokeObjectURL(tempObjectUrl);
         tempObjectUrl = URL.createObjectURL(file);
         setPreview(tempObjectUrl);
@@ -257,7 +212,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (autoSubmitFormId) {
             const targetForm = document.getElementById(autoSubmitFormId);
-            if (targetForm) targetForm.submit();
+            if (targetForm) {
+                if (typeof targetForm.requestSubmit === 'function') {
+                    targetForm.requestSubmit();
+                } else {
+                    targetForm.submit();
+                }
+            }
         }
         return true;
     };
@@ -277,36 +238,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
 
-    if (tabStorage) tabStorage.addEventListener('click', () => switchTab('storage', false));
-    if (tabCamera) tabCamera.addEventListener('click', () => switchTab('camera', true));
-
-    if (fotoInput) {
-        fotoInput.addEventListener('change', () => {
-            const file = fotoInput.files && fotoInput.files[0];
-            if (!file) return;
-            if (!applyFile(file)) fotoInput.value = '';
-        });
-    }
-
-    if (fallbackInput) {
-        fallbackInput.addEventListener('change', () => {
-            const file = fallbackInput.files && fallbackInput.files[0];
-            if (!file) return;
-            applyFile(file);
-            fallbackInput.value = '';
-        });
-    }
-
-    if (dropzone) {
-        dropzone.addEventListener('click', () => {
+    if (iconTrigger) {
+        iconTrigger.addEventListener('click', () => {
             if (fotoInput) fotoInput.click();
         });
-        dropzone.addEventListener('keydown', (event) => {
+        iconTrigger.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 if (fotoInput) fotoInput.click();
             }
         });
+    }
+
+    if (galleryBtn) {
+        galleryBtn.addEventListener('click', () => {
+            if (fotoInput) fotoInput.click();
+        });
+    }
+
+    if (cameraBtn) {
+        cameraBtn.addEventListener('click', () => {
+            showError('');
+            if (cameraInput) cameraInput.click();
+        });
+    }
+
+    if (fotoInput) {
+        fotoInput.addEventListener('change', () => {
+            if (isInternalFotoChange) return;
+            const file = fotoInput.files && fotoInput.files[0];
+            if (!file) return;
+            isInternalFotoChange = true;
+            try {
+                if (!applyFile(file)) fotoInput.value = '';
+            } finally {
+                isInternalFotoChange = false;
+            }
+        });
+    }
+
+    if (cameraInput) {
+        cameraInput.addEventListener('change', () => {
+            const file = cameraInput.files && cameraInput.files[0];
+            if (!file) return;
+            applyFile(file);
+            cameraInput.value = '';
+        });
+    }
+
+    if (dropzone) {
         ['dragenter', 'dragover'].forEach((evtName) => {
             dropzone.addEventListener(evtName, (event) => {
                 event.preventDefault();
@@ -334,13 +314,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 URL.revokeObjectURL(tempObjectUrl);
                 tempObjectUrl = null;
             }
-            if (hapusInput) hapusInput.value = '1';
+            if (hapusInput) {
+                hapusInput.value = '1';
+                hapusInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             setPreview('');
             closeModal();
 
             if (autoSubmitFormId) {
                 const targetForm = document.getElementById(autoSubmitFormId);
-                if (targetForm) targetForm.submit();
+                if (targetForm) {
+                    if (typeof targetForm.requestSubmit === 'function') {
+                        targetForm.requestSubmit();
+                    } else {
+                        targetForm.submit();
+                    }
+                }
             }
         });
     }

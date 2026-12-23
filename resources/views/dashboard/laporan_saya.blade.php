@@ -423,7 +423,7 @@
                 <div class="clay-sunken-note p-3 col-span-2 sm:col-span-1">
                     <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Lokasi</span>
                     <span id="modal-report-lokasi" class="block text-xs font-bold text-[#142D21] mt-0.5"></span>
-                    <span id="modal-report-blok" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-[#D8ECE0] text-[#1B4332] text-[10px] font-bold"></span>
+                    <span id="modal-report-blok" class="hidden mt-1 px-2 py-0.5 rounded-full bg-[#D8ECE0] text-[#1B4332] text-[10px] font-bold"></span>
                 </div>
                 <div class="clay-sunken-note p-3">
                     <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#63796E]">Dampak</span>
@@ -565,11 +565,15 @@
 
             const blokEl = document.getElementById('modal-report-blok');
             if (blokEl) {
-                if (data.blok) {
-                    blokEl.textContent = data.blok;
+                const blokText = (data.blok || '').trim();
+                if (blokText && blokText !== '-') {
+                    blokEl.textContent = blokText;
                     blokEl.classList.remove('hidden');
+                    blokEl.classList.add('inline-block');
                 } else {
+                    blokEl.textContent = '';
                     blokEl.classList.add('hidden');
+                    blokEl.classList.remove('inline-block');
                 }
             }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ParsesWargaSpreadsheet;
 use App\Models\Kasus;
 use App\Models\Kategori;
 use App\Models\Notifikasi;
@@ -21,12 +22,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminRtController extends Controller
 {
+    use ParsesWargaSpreadsheet;
+
     /**
      * Titik pusat koordinat peta default (Area Kelurahan Sukamaju).
      */
@@ -54,11 +56,9 @@ class AdminRtController extends Controller
     protected function resolveProfilRt(User $user): array
     {
         $rtWilayah = $user->wilayah;
-        if (! $rtWilayah || $rtWilayah->tingkat !== 'rt') {
-            $rtWilayah = Wilayah::where('tingkat', 'rt')->first();
-        }
+        abort_unless($rtWilayah && $rtWilayah->tingkat === 'rt', 403, 'Akun Admin RT tidak terhubung ke wilayah RT yang valid.');
 
-        $rwWilayah = $rtWilayah?->parent ?? Wilayah::where('tingkat', 'rw')->first();
+        $rwWilayah = $rtWilayah->parent;
 
         $namaBersih = trim(preg_replace('/\s*\(.*?\)\s*/', '', $user->nama) ?? $user->nama);
         $namaPanggilan = explode(' ', $namaBersih)[0] ?: 'Admin';
@@ -117,22 +117,7 @@ class AdminRtController extends Controller
      */
     protected function getNotifikasiRt(User $user, int $limit = 8): array
     {
-        $list = Notifikasi::where('penerima_id', $user->id)
-            ->with(['laporan', 'kasus', 'pengumuman'])
-            ->latest('created_at')
-            ->take($limit)
-            ->get();
-
-        $unreadCount = $user->notifikasi_aktif
-            ? Notifikasi::where('penerima_id', $user->id)
-                ->whereNull('dibaca_at')
-                ->count()
-            : 0;
-
-        return [
-            'list' => $list,
-            'unread_count' => $unreadCount,
-        ];
+        return Notifikasi::forUser($user, $limit);
     }
 
     /**
@@ -309,7 +294,11 @@ class AdminRtController extends Controller
             $query->latest('created_at');
         }
 
-        $laporans = $query->paginate(10)->withQueryString();
+        $perPage = in_array((int) $request->query('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->query('per_page', 10)
+            : 10;
+
+        $laporans = $query->paginate($perPage)->withQueryString();
 
         $kasusAktifList = $this->kasusRtQuery($rtId, $rwId, $user->id)
             ->whereIn('status', ['menunggu', 'diproses', 'dibuka_kembali'])
@@ -326,6 +315,7 @@ class AdminRtController extends Controller
             'activeKategori' => $activeKategori,
             'sort' => $sort,
             'search' => $search,
+            'perPage' => $perPage,
             'kategoris' => $kategoris,
             'kasusAktifList' => $kasusAktifList,
             'notifikasis' => $notifikasiData['list'],
@@ -345,9 +335,16 @@ class AdminRtController extends Controller
         $validated = $request->validate([
             'aksi' => ['required', Rule::in(['terima', 'tolak'])],
             'tindakan_kasus' => ['nullable', Rule::in(['tanpa_kasus', 'gabung_kasus', 'buat_kasus'])],
-            'kasus_id' => ['nullable', 'uuid', 'exists:cases,id'],
+            'kasus_id' => ['nullable', 'uuid', Rule::exists('cases', 'id')->where('wilayah_id', $profil['rwWilayah']?->id)],
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if (($validated['tindakan_kasus'] ?? null) === 'gabung_kasus' && ! empty($validated['kasus_id'])) {
+            $kasusMilikRt = $this->kasusRtQuery($profil['rtWilayah']->id, $profil['rwWilayah']?->id, $user->id)
+                ->where('id', $validated['kasus_id'])
+                ->exists();
+            abort_unless($kasusMilikRt, 403, 'Kasus tujuan tidak berada di wilayah RT Anda.');
+        }
 
         DB::transaction(function () use ($validated, $report, $user, $profil): void {
             $aksi = $validated['aksi'];
@@ -467,7 +464,7 @@ class AdminRtController extends Controller
                 });
             })
             ->latest('created_at')
-            ->paginate(8)
+            ->paginate($perPage = $this->resolvePerPage($request))
             ->withQueryString();
 
         $petugasList = User::where('peran', 'petugas')->where('aktif', true)->orderBy('nama')->get();
@@ -477,8 +474,9 @@ class AdminRtController extends Controller
             ? Report::where('wilayah_id', $rtId)
                 ->whereNull('kasus_id')
                 ->where('status_penerimaan', '!=', 'ditolak')
+                ->with('kategori')
                 ->latest('created_at')
-                ->take(20)
+                ->take(100)
                 ->get()
             : collect();
 
@@ -490,6 +488,7 @@ class AdminRtController extends Controller
             'activeStatus' => $activeStatus,
             'activePrioritas' => $activePrioritas,
             'search' => $search,
+            'perPage' => $perPage,
             'petugasList' => $petugasList,
             'kategoris' => $kategoris,
             'laporanSiapGabung' => $laporanSiapGabung,
@@ -515,13 +514,19 @@ class AdminRtController extends Controller
             'prioritas' => ['required', Rule::in(['rendah', 'sedang', 'tinggi', 'mendesak'])],
             'target_selesai' => ['nullable', 'date'],
             'laporan_ids' => ['nullable', 'array'],
-            'laporan_ids.*' => ['uuid', 'exists:reports,id'],
-            'petugas_id' => ['nullable', 'uuid', 'exists:users,id'],
+            'laporan_ids.*' => ['uuid', Rule::exists('reports', 'id')->where('wilayah_id', $profil['rtWilayah']->id)],
+            'petugas_id' => ['nullable', 'uuid', Rule::exists('users', 'id')->where('peran', 'petugas')->where('aktif', true)],
+            'petugas_ids' => ['nullable', 'array'],
+            'petugas_ids.*' => ['uuid', Rule::exists('users', 'id')->where('peran', 'petugas')->where('aktif', true)],
             'instruksi' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $kasus = DB::transaction(function () use ($validated, $user, $rwWilayah): Kasus {
-            $hasPetugas = ! empty($validated['petugas_id']);
+        $kasus = DB::transaction(function () use ($validated, $user, $rwWilayah, $profil): Kasus {
+            $petugasIds = array_values(array_unique(array_filter(array_merge(
+                $validated['petugas_ids'] ?? [],
+                [$validated['petugas_id'] ?? null]
+            ))));
+            $hasPetugas = ! empty($petugasIds);
 
             $kasus = Kasus::create([
                 'kode' => 'KAS-'.now()->format('Ym').'-'.strtoupper(Str::random(4)),
@@ -537,24 +542,27 @@ class AdminRtController extends Controller
             ]);
 
             if (! empty($validated['laporan_ids'])) {
-                Report::whereIn('id', $validated['laporan_ids'])->update([
-                    'kasus_id' => $kasus->id,
-                    'status_penerimaan' => 'diverifikasi',
-                ]);
+                Report::whereIn('id', $validated['laporan_ids'])
+                    ->where('wilayah_id', $profil['rtWilayah']->id)
+                    ->update([
+                        'kasus_id' => $kasus->id,
+                        'status_penerimaan' => 'diverifikasi',
+                    ]);
             }
 
-            if ($hasPetugas) {
+            $instruksi = trim((string) ($validated['instruksi'] ?? '')) ?: 'Mohon segera ditindaklanjuti di lapangan.';
+            foreach ($petugasIds as $petugasId) {
                 Penugasan::create([
                     'kasus_id' => $kasus->id,
-                    'petugas_id' => $validated['petugas_id'],
+                    'petugas_id' => $petugasId,
                     'pemberi_tugas_id' => $user->id,
                     'status' => 'ditugaskan',
-                    'instruksi' => trim((string) ($validated['instruksi'] ?? '')) ?: 'Mohon segera ditindaklanjuti di lapangan.',
+                    'instruksi' => $instruksi,
                     'ditugaskan_at' => now(),
                 ]);
 
                 Notifikasi::create([
-                    'penerima_id' => $validated['petugas_id'],
+                    'penerima_id' => $petugasId,
                     'kasus_id' => $kasus->id,
                     'judul' => 'Penugasan Baru dari Admin RT',
                     'pesan' => "Anda ditugaskan menangani kasus {$kasus->kode}: {$kasus->judul}.",
@@ -589,6 +597,15 @@ class AdminRtController extends Controller
             'selesai_at' => $validated['status'] === 'selesai' ? ($kasus->selesai_at ?? now()) : null,
         ]);
 
+        if ($validated['status'] === 'selesai') {
+            $kasus->penugasans()
+                ->whereIn('status', ['ditugaskan', 'diterima', 'dikerjakan'])
+                ->update([
+                    'status' => 'selesai',
+                    'selesai_at' => now(),
+                ]);
+        }
+
         return redirect()->route('admin-rt.kasus.index')->with('success', "Status kasus {$kasus->kode} berhasil diperbarui.");
     }
 
@@ -602,30 +619,68 @@ class AdminRtController extends Controller
         abort_unless($profil['rwWilayah'] && $kasus->wilayah_id === $profil['rwWilayah']->id, 403);
 
         $validated = $request->validate([
-            'petugas_id' => ['required', 'uuid', 'exists:users,id'],
+            'petugas_id' => ['required_without:petugas_ids', 'nullable', 'uuid', Rule::exists('users', 'id')->where('peran', 'petugas')->where('aktif', true)],
+            'petugas_ids' => ['required_without:petugas_id', 'nullable', 'array', 'min:1'],
+            'petugas_ids.*' => ['uuid', Rule::exists('users', 'id')->where('peran', 'petugas')->where('aktif', true)],
             'instruksi' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'petugas_ids.required_without' => 'Pilih minimal satu petugas lapangan.',
         ]);
 
-        DB::transaction(function () use ($validated, $kasus, $user, $profil): void {
-            Penugasan::create([
-                'kasus_id' => $kasus->id,
-                'petugas_id' => $validated['petugas_id'],
-                'pemberi_tugas_id' => $user->id,
-                'status' => 'ditugaskan',
-                'instruksi' => trim((string) ($validated['instruksi'] ?? '')) ?: 'Mohon segera ditindaklanjuti di lapangan.',
-                'ditugaskan_at' => now(),
-            ]);
+        $petugasIds = array_values(array_unique(array_filter(array_merge(
+            $validated['petugas_ids'] ?? [],
+            [$validated['petugas_id'] ?? null]
+        ))));
+
+        DB::transaction(function () use ($request, $validated, $petugasIds, $kasus, $user, $profil): void {
+            $rawInstruksi = trim((string) ($validated['instruksi'] ?? ''));
+            $instruksi = $rawInstruksi !== '' ? $rawInstruksi : 'Mohon segera ditindaklanjuti di lapangan.';
+            $activeStatuses = ['ditugaskan', 'diterima', 'dikerjakan', 'diproses'];
+
+            if ($request->has('petugas_ids')) {
+                $kasus->penugasans()
+                    ->whereIn('status', $activeStatuses)
+                    ->whereNotIn('petugas_id', $petugasIds)
+                    ->update(['status' => 'dibatalkan']);
+            }
+
+            $existingActiveIds = $kasus->penugasans()
+                ->whereIn('status', $activeStatuses)
+                ->pluck('petugas_id')
+                ->all();
+
+            foreach ($petugasIds as $petugasId) {
+                if (in_array($petugasId, $existingActiveIds, true) && $request->has('petugas_ids')) {
+                    if ($rawInstruksi !== '') {
+                        $kasus->penugasans()
+                            ->where('petugas_id', $petugasId)
+                            ->whereIn('status', $activeStatuses)
+                            ->update(['instruksi' => $rawInstruksi]);
+                    }
+
+                    continue;
+                }
+
+                Penugasan::create([
+                    'kasus_id' => $kasus->id,
+                    'petugas_id' => $petugasId,
+                    'pemberi_tugas_id' => $user->id,
+                    'status' => 'ditugaskan',
+                    'instruksi' => $instruksi,
+                    'ditugaskan_at' => now(),
+                ]);
+
+                Notifikasi::create([
+                    'penerima_id' => $petugasId,
+                    'kasus_id' => $kasus->id,
+                    'judul' => 'Penugasan Baru dari RT '.$profil['rtNomor'],
+                    'pesan' => "Anda ditugaskan pada kasus {$kasus->kode}: {$kasus->judul}.",
+                ]);
+            }
 
             if ($kasus->status === 'menunggu') {
                 $kasus->update(['status' => 'diproses']);
             }
-
-            Notifikasi::create([
-                'penerima_id' => $validated['petugas_id'],
-                'kasus_id' => $kasus->id,
-                'judul' => 'Penugasan Baru dari RT '.$profil['rtNomor'],
-                'pesan' => "Anda ditugaskan pada kasus {$kasus->kode}: {$kasus->judul}.",
-            ]);
         });
 
         return redirect()->route('admin-rt.kasus.index')->with('success', "Petugas berhasil ditugaskan untuk kasus {$kasus->kode}.");
@@ -804,6 +859,10 @@ class AdminRtController extends Controller
         $activeKategori = (string) $request->query('kategori', 'semua');
         $activeStatus = (string) $request->query('status', 'semua');
         $search = trim((string) $request->query('q', ''));
+        $perPage = (int) $request->query('per_page', 10);
+        if (! in_array($perPage, [10, 20, 50, 100], true)) {
+            $perPage = 10;
+        }
         $kategoris = Kategori::where('aktif', true)->orderBy('nama')->get();
 
         $reports = $rtId
@@ -812,6 +871,7 @@ class AdminRtController extends Controller
                 ->when($mode === 'titik_rawan', fn (Builder $q) => $q->where('created_at', '>=', Carbon::now()->subDays(60)))
                 ->when($activeKategori !== 'semua' && Str::isUuid($activeKategori), fn (Builder $q) => $q->where('kategori_id', $activeKategori))
                 ->when($activeStatus !== 'semua', fn (Builder $q) => $q->filterStatus($activeStatus))
+                ->excludeResolved()
                 ->when($search !== '', function (Builder $q) use ($search): void {
                     $q->where(function (Builder $inner) use ($search): void {
                         $inner->where('judul', 'like', "%{$search}%")
@@ -820,40 +880,23 @@ class AdminRtController extends Controller
                             ->orWhere('blok', 'like', "%{$search}%");
                     });
                 })
-                ->with(['kategori', 'kasus', 'pelapor'])
+                ->with([
+                    'kategori',
+                    'wilayah',
+                    'lampirans',
+                    'pelapor',
+                    'reviews.pemeriksa',
+                    'kasus.koordinator',
+                    'kasus.penugasans.petugas',
+                    'kasus.penugasans.progres.pencatat',
+                    'kasus.reviews.pemeriksa',
+                ])
                 ->latest('created_at')
-                ->take(40)
+                ->take(150)
                 ->get()
             : collect();
 
-        $mapMarkers = $reports->map(function (Report $lap): array {
-            $hasExactGps = $lap->latitude !== null && $lap->longitude !== null;
-            $lat = $hasExactGps ? (float) $lap->latitude : self::DEFAULT_CENTER_LAT;
-            $lng = $hasExactGps ? (float) $lap->longitude : self::DEFAULT_CENTER_LNG;
-
-            return [
-                'id' => $lap->id,
-                'kode' => $lap->kode,
-                'judul' => $lap->judul,
-                'uraian' => $lap->uraian,
-                'lokasi' => $lap->lokasi_detail,
-                'blok' => $lap->blok,
-                'pelapor' => $lap->pelapor?->nama ?? 'Warga',
-                'kategori_id' => $lap->kategori_id,
-                'kategori' => $lap->kategori?->nama ?? 'Umum',
-                'warna' => $lap->kategori?->warna_peta ?? '#2D6A4F',
-                'status' => $lap->status_label,
-                'status_badge' => $lap->status_badge,
-                'urgensi' => ucfirst($lap->urgensi),
-                'dampak' => ucfirst($lap->dampak),
-                'is_priority' => in_array($lap->urgensi, ['tinggi', 'mendesak'], true),
-                'waktu' => $lap->created_at?->locale('id')->diffForHumans() ?? '',
-                'tanggal' => $lap->created_at?->locale('id')->isoFormat('dddd, D MMMM Y HH:mm') ?? '',
-                'lat' => $lat,
-                'lng' => $lng,
-                'has_exact_gps' => $hasExactGps,
-            ];
-        })->values()->all();
+        $petaData = Report::buildPetaData($reports, $kategoris, $user, $profil['rtNomor']);
 
         $notifikasiData = $this->getNotifikasiRt($user);
 
@@ -863,9 +906,9 @@ class AdminRtController extends Controller
             'activeKategori' => $activeKategori,
             'activeStatus' => $activeStatus,
             'search' => $search,
-            'mapMarkers' => $mapMarkers,
-            'defaultLat' => self::DEFAULT_CENTER_LAT,
-            'defaultLng' => self::DEFAULT_CENTER_LNG,
+            'mapMarkers' => $petaData['mapMarkers'],
+            'reportDetailMap' => $petaData['reportDetailMap'],
+            'mapCenter' => $petaData['mapCenter'],
             'notifikasis' => $notifikasiData['list'],
             'unreadNotifikasiCount' => $notifikasiData['unread_count'],
         ]));
@@ -991,13 +1034,13 @@ class AdminRtController extends Controller
             fputcsv($handle, ['Kode', 'Judul', 'Kategori', 'Lokasi', 'Pelapor', 'Urgensi', 'Status', 'Tanggal Masuk']);
             foreach ($reports as $lap) {
                 fputcsv($handle, [
-                    $lap->kode,
-                    $lap->judul,
-                    $lap->kategori?->nama ?? 'Umum',
-                    $lap->lokasi_detail,
-                    $lap->pelapor?->nama ?? 'Warga',
-                    ucfirst($lap->urgensi),
-                    $lap->status_label,
+                    $this->sanitizeCsvCell($lap->kode),
+                    $this->sanitizeCsvCell($lap->judul),
+                    $this->sanitizeCsvCell($lap->kategori?->nama ?? 'Umum'),
+                    $this->sanitizeCsvCell($lap->lokasi_detail),
+                    $this->sanitizeCsvCell($lap->pelapor?->nama ?? 'Warga'),
+                    $this->sanitizeCsvCell(ucfirst($lap->urgensi)),
+                    $this->sanitizeCsvCell($lap->status_label),
                     $lap->created_at?->format('Y-m-d H:i:s') ?? '',
                 ]);
             }
@@ -1045,7 +1088,7 @@ class AdminRtController extends Controller
             ->orderByRaw("CASE jenis WHEN 'darurat' THEN 0 ELSE 1 END")
             ->latest('terbit_at')
             ->latest('created_at')
-            ->paginate(8)
+            ->paginate($perPage = $this->resolvePerPage($request))
             ->withQueryString();
 
         $notifikasiData = $this->getNotifikasiRt($user);
@@ -1055,6 +1098,7 @@ class AdminRtController extends Controller
             'tabCounts' => $tabCounts,
             'activeJenis' => $activeJenis,
             'search' => $search,
+            'perPage' => $perPage,
             'notifikasis' => $notifikasiData['list'],
             'unreadNotifikasiCount' => $notifikasiData['unread_count'],
         ]));
@@ -1107,6 +1151,30 @@ class AdminRtController extends Controller
     }
 
     /**
+     * Perbarui pengumuman milik RT ini.
+     */
+    public function updatePengumuman(Request $request, Pengumuman $pengumuman): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        abort_unless($profil['rtWilayah'] && $pengumuman->wilayah_id === $profil['rtWilayah']->id, 403);
+
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:180'],
+            'jenis' => ['required', Rule::in(['informasi', 'kegiatan', 'imbauan', 'darurat'])],
+            'isi' => ['required', 'string', 'max:3000'],
+        ]);
+
+        $pengumuman->update([
+            'judul' => trim($validated['judul']),
+            'jenis' => $validated['jenis'],
+            'isi' => trim($validated['isi']),
+        ]);
+
+        return redirect()->route('admin-rt.pengumuman.index')->with('success', 'Pengumuman RT berhasil diperbarui.');
+    }
+
+    /**
      * Hapus pengumuman milik RT ini.
      */
     public function destroyPengumuman(Pengumuman $pengumuman): RedirectResponse
@@ -1118,6 +1186,311 @@ class AdminRtController extends Controller
         $pengumuman->delete();
 
         return redirect()->route('admin-rt.pengumuman.index')->with('success', 'Pengumuman berhasil dihapus.');
+    }
+
+    /**
+     * Halaman Kelola Akun Warga di RT.
+     */
+    public function warga(Request $request): View
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+
+        $activeStatus = (string) $request->query('status', 'semua');
+        $search = trim((string) $request->query('q', ''));
+        $perPage = (int) $request->query('per_page', 10);
+        if (! in_array($perPage, [10, 20, 50, 100], true)) {
+            $perPage = 10;
+        }
+
+        $baseQuery = User::where('peran', 'warga')
+            ->when($rtId, fn (Builder $q) => $q->where('wilayah_id', $rtId));
+
+        $tabCounts = [
+            'semua' => (clone $baseQuery)->count(),
+            'aktif' => (clone $baseQuery)->where('aktif', true)->count(),
+            'nonaktif' => (clone $baseQuery)->where('aktif', false)->count(),
+        ];
+
+        $wargaList = (clone $baseQuery)
+            ->when($activeStatus === 'aktif', fn (Builder $q) => $q->where('aktif', true))
+            ->when($activeStatus === 'nonaktif', fn (Builder $q) => $q->where('aktif', false))
+            ->when($search !== '', function (Builder $q) use ($search): void {
+                $q->where(function (Builder $inner) use ($search): void {
+                    $inner->where('nama', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('telepon', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('nama')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return view('dashboard.admin-rt.warga', array_merge($profil, [
+            'wargaList' => $wargaList,
+            'tabCounts' => $tabCounts,
+            'activeStatus' => $activeStatus,
+            'perPage' => $perPage,
+            'search' => $search,
+        ]));
+    }
+
+    /**
+     * Simpan akun warga baru oleh Admin RT.
+     */
+    public function storeWarga(Request $request): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        abort_unless($rtId, 422, 'Wilayah RT belum terhubung.');
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'telepon' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        User::create([
+            'wilayah_id' => $rtId,
+            'nama' => $validated['nama'],
+            'email' => $validated['email'],
+            'telepon' => $validated['telepon'] ?? null,
+            'alamat' => $validated['alamat'] ?? null,
+            'password' => Hash::make($validated['password']),
+            'peran' => 'warga',
+            'aktif' => true,
+            'notifikasi_aktif' => true,
+        ]);
+
+        return redirect()->route('admin-rt.warga.index')->with('success', 'Akun warga berhasil ditambahkan.');
+    }
+
+    /**
+     * Perbarui data akun warga oleh Admin RT.
+     */
+    public function updateWarga(Request $request, User $warga): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+
+        abort_unless($warga->peran === 'warga' && $warga->wilayah_id === $rtId, 403);
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($warga->id)],
+            'telepon' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        $updates = [
+            'nama' => $validated['nama'],
+            'email' => $validated['email'],
+            'telepon' => $validated['telepon'] ?? null,
+            'alamat' => $validated['alamat'] ?? null,
+        ];
+
+        if (! empty($validated['password'])) {
+            $updates['password'] = Hash::make($validated['password']);
+        }
+
+        $warga->update($updates);
+
+        return redirect()->route('admin-rt.warga.index')->with('success', 'Data warga berhasil diperbarui.');
+    }
+
+    /**
+     * Aktifkan atau nonaktifkan akun warga di RT.
+     */
+    public function toggleWarga(User $warga): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+
+        abort_unless($warga->peran === 'warga' && $warga->wilayah_id === $rtId, 403);
+
+        $warga->update(['aktif' => ! $warga->aktif]);
+
+        return redirect()->route('admin-rt.warga.index')->with(
+            'success',
+            $warga->aktif ? 'Akun warga diaktifkan kembali.' : 'Akun warga dinonaktifkan.'
+        );
+    }
+
+    /**
+     * Angkat warga RT menjadi petugas lapangan tingkat RW.
+     */
+    public function promoteWargaToPetugas(User $warga): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        $rwId = $profil['rtWilayah']?->parent_id ?? $rtId;
+
+        abort_unless($warga->peran === 'warga' && $warga->wilayah_id === $rtId, 403);
+
+        $warga->update([
+            'peran' => 'petugas',
+            'wilayah_id' => $rwId,
+            'aktif' => true,
+        ]);
+
+        return redirect()->route('admin-rt.warga.index')->with(
+            'success',
+            "{$warga->nama} berhasil dijadikan petugas lapangan dan siap ditugaskan."
+        );
+    }
+
+    /**
+     * Halaman Kelola Petugas untuk Admin RT.
+     */
+    public function petugas(Request $request): View
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        $rwId = $profil['rwWilayah']?->id;
+        $allowedWilayah = array_values(array_filter([$rtId, $rwId]));
+
+        $activeStatus = (string) $request->query('status', 'semua');
+        $search = trim((string) $request->query('q', ''));
+        $perPage = $this->resolvePerPage($request);
+
+        $baseQuery = User::where('peran', 'petugas')
+            ->when(! empty($allowedWilayah), fn (Builder $q) => $q->whereIn('wilayah_id', $allowedWilayah));
+
+        $tabCounts = [
+            'semua' => (clone $baseQuery)->count(),
+            'aktif' => (clone $baseQuery)->where('aktif', true)->count(),
+            'nonaktif' => (clone $baseQuery)->where('aktif', false)->count(),
+        ];
+
+        $petugasList = (clone $baseQuery)
+            ->when($activeStatus === 'aktif', fn (Builder $q) => $q->where('aktif', true))
+            ->when($activeStatus === 'nonaktif', fn (Builder $q) => $q->where('aktif', false))
+            ->when($search !== '', function (Builder $q) use ($search): void {
+                $q->where(function (Builder $inner) use ($search): void {
+                    $inner->where('nama', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('telepon', 'like', "%{$search}%");
+                });
+            })
+            ->withCount(['penugasans as tugas_aktif_count' => fn (Builder $q) => $q->whereIn('status', ['ditugaskan', 'diterima', 'diproses'])])
+            ->orderBy('nama')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $wargaKandidat = $rtId
+            ? User::where('peran', 'warga')
+                ->where('aktif', true)
+                ->where('wilayah_id', $rtId)
+                ->with('wilayah')
+                ->orderBy('nama')
+                ->get()
+            : collect();
+
+        $notifikasiData = $this->getNotifikasiRt($user);
+
+        return view('dashboard.admin-rt.petugas', array_merge($profil, [
+            'petugasList' => $petugasList,
+            'wargaKandidat' => $wargaKandidat,
+            'tabCounts' => $tabCounts,
+            'activeStatus' => $activeStatus,
+            'perPage' => $perPage,
+            'search' => $search,
+            'notifikasis' => $notifikasiData['list'],
+            'unreadNotifikasiCount' => $notifikasiData['unread_count'],
+        ]));
+    }
+
+    /**
+     * Tambah akun petugas lapangan baru oleh Admin RT.
+     */
+    public function storePetugas(Request $request): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        $rwId = $profil['rwWilayah']?->id ?? $rtId;
+        abort_unless($rwId, 422, 'Wilayah RT belum terhubung.');
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'telepon' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        User::create([
+            'wilayah_id' => $rwId,
+            'nama' => $validated['nama'],
+            'email' => $validated['email'],
+            'telepon' => $validated['telepon'] ?? null,
+            'alamat' => $validated['alamat'] ?? null,
+            'password' => Hash::make(! empty($validated['password']) ? $validated['password'] : Str::password(16)),
+            'peran' => 'petugas',
+            'aktif' => true,
+            'notifikasi_aktif' => true,
+        ]);
+
+        return redirect()->route('admin-rt.petugas.index')->with('success', 'Akun petugas berhasil ditambahkan.');
+    }
+
+    /**
+     * Angkat warga aktif di RT menjadi petugas lapangan dari halaman Kelola Petugas.
+     */
+    public function promoteWargaFromPetugasPage(Request $request): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        $rwId = $profil['rwWilayah']?->id ?? $rtId;
+        abort_unless($rtId && $rwId, 422, 'Wilayah RT belum terhubung.');
+
+        $validated = $request->validate([
+            'warga_id' => ['required', 'uuid'],
+        ]);
+
+        $warga = User::where('id', $validated['warga_id'])
+            ->where('peran', 'warga')
+            ->where('wilayah_id', $rtId)
+            ->firstOrFail();
+
+        $warga->update([
+            'peran' => 'petugas',
+            'wilayah_id' => $rwId,
+            'aktif' => true,
+        ]);
+
+        return redirect()->route('admin-rt.petugas.index')->with('success', "{$warga->nama} berhasil dijadikan petugas lapangan.");
+    }
+
+    /**
+     * Aktifkan atau nonaktifkan akun petugas oleh Admin RT.
+     */
+    public function togglePetugas(User $petugas): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtId = $profil['rtWilayah']?->id;
+        $rwId = $profil['rwWilayah']?->id;
+        $allowedWilayah = array_values(array_filter([$rtId, $rwId]));
+
+        abort_unless($petugas->peran === 'petugas' && in_array($petugas->wilayah_id, $allowedWilayah, true), 403);
+
+        $petugas->update(['aktif' => ! $petugas->aktif]);
+
+        return redirect()->route('admin-rt.petugas.index')->with(
+            'success',
+            $petugas->aktif ? 'Akun petugas diaktifkan kembali.' : 'Akun petugas dinonaktifkan.'
+        );
     }
 
     /**
@@ -1168,7 +1541,9 @@ class AdminRtController extends Controller
             'telepon' => isset($validated['telepon']) && trim($validated['telepon']) !== '' ? trim($validated['telepon']) : null,
             'alamat' => isset($validated['alamat']) && trim($validated['alamat']) !== '' ? trim($validated['alamat']) : null,
             'foto_profil' => $fotoProfilPath,
-            'notifikasi_aktif' => $request->boolean('notifikasi_aktif'),
+            'notifikasi_aktif' => $request->has('notifikasi_aktif')
+                ? $request->boolean('notifikasi_aktif')
+                : (bool) ($user->notifikasi_aktif ?? true),
         ]);
 
         return redirect()->route('admin-rt.profil.index')->with('success', 'Profil Admin RT berhasil diperbarui.');
@@ -1198,21 +1573,298 @@ class AdminRtController extends Controller
     {
         $user = $this->ensureAdminRt();
 
-        $validated = $request->validateWithBag('passwordUpdate', [
-            'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', Password::min(8), 'confirmed'],
-        ], [
-            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
-            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
-            'password.required' => 'Kata sandi baru wajib diisi.',
-            'password.min' => 'Kata sandi baru minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-        ]);
+        $validated = $request->validateWithBag(
+            'passwordUpdate',
+            ProfileController::strongPasswordRules(),
+            ProfileController::strongPasswordMessages()
+        );
 
         $user->update([
             'password' => Hash::make($validated['password']),
         ]);
 
         return redirect()->route('admin-rt.profil.index')->with('success', 'Kata sandi akun berhasil diperbarui.');
+    }
+
+    /**
+     * Unduh template Excel (.xls) yang sudah rapi & terformat untuk import akun warga massal.
+     */
+    public function downloadTemplateWarga(): StreamedResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtNomor = $profil['rtNomor'];
+        $filename = 'template-import-warga-rt-'.$rtNomor.'.xls';
+
+        $xml = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+    <Styles>
+        <Style ss:ID="Header">
+            <Font ss:Bold="1" ss:Color="#FFFFFF" ss:Size="11"/>
+            <Interior ss:Color="#1B4332" ss:Pattern="Solid"/>
+            <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+            <Borders>
+                <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#143324"/>
+            </Borders>
+        </Style>
+        <Style ss:ID="Cell">
+            <Font ss:Color="#122A1E" ss:Size="10"/>
+            <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+            <Borders>
+                <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E3DDD1"/>
+                <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E3DDD1"/>
+            </Borders>
+        </Style>
+    </Styles>
+    <Worksheet ss:Name="Data Warga RT {$rtNomor}">
+        <Table>
+            <Column ss:Width="170"/>
+            <Column ss:Width="200"/>
+            <Column ss:Width="130"/>
+            <Column ss:Width="220"/>
+            <Column ss:Width="110"/>
+            <Row ss:Height="26">
+                <Cell ss:StyleID="Header"><Data ss:Type="String">nama</Data></Cell>
+                <Cell ss:StyleID="Header"><Data ss:Type="String">email</Data></Cell>
+                <Cell ss:StyleID="Header"><Data ss:Type="String">telepon</Data></Cell>
+                <Cell ss:StyleID="Header"><Data ss:Type="String">alamat</Data></Cell>
+                <Cell ss:StyleID="Header"><Data ss:Type="String">password</Data></Cell>
+            </Row>
+            <Row ss:Height="22">
+                <Cell ss:StyleID="Cell"><Data ss:Type="String">Budi Santoso</Data></Cell>
+                <Cell ss:StyleID="Cell"><Data ss:Type="String">budi.rt{$rtNomor}@tuntas.id</Data></Cell>
+                <Cell ss:StyleID="Cell"><Data ss:Type="String">081234567890</Data></Cell>
+                <Cell ss:StyleID="Cell"><Data ss:Type="String">Jl. Melati No. 12</Data></Cell>
+                <Cell ss:StyleID="Cell"><Data ss:Type="String">password</Data></Cell>
+            </Row>
+        </Table>
+    </Worksheet>
+</Workbook>
+XML;
+
+        return response()->streamDownload(function () use ($xml): void {
+            echo $xml;
+        }, $filename, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Import akun warga secara massal dari file CSV/Excel.
+     */
+    public function importWarga(Request $request): RedirectResponse
+    {
+        $user = $this->ensureAdminRt();
+        $profil = $this->resolveProfilRt($user);
+        $rtWilayah = $profil['rtWilayah'];
+        abort_unless($rtWilayah, 422, 'Wilayah RT belum terdaftar.');
+
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:4096',
+                'mimetypes:text/plain,text/csv,application/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/xml,text/xml',
+            ],
+        ], [
+            'file.required' => 'Pilih file CSV atau Excel terlebih dahulu.',
+            'file.mimetypes' => 'Tipe file tidak valid. Hanya file CSV atau Excel (.xls/.xlsx) yang diizinkan.',
+        ]);
+
+        $uploadedFile = $request->file('file');
+        $ext = strtolower($uploadedFile->getClientOriginalExtension());
+        if (! in_array($ext, ['csv', 'xlsx', 'xls'], true)) {
+            return redirect()->route('admin-rt.warga.index')->withErrors([
+                'file' => 'Format file harus berupa .csv, .xls, atau .xlsx.',
+            ]);
+        }
+
+        $path = $uploadedFile->getRealPath();
+        if (! $path) {
+            return redirect()->route('admin-rt.warga.index')->withErrors(['file' => 'Gagal membaca file yang diunggah.']);
+        }
+
+        $rows = $this->parseWargaSpreadsheet($path, $ext);
+        if (count($rows) < 2) {
+            return redirect()->route('admin-rt.warga.index')->withErrors(['file' => 'File kosong atau tidak memiliki baris data.']);
+        }
+
+        // 1. Baca & validasi baris header agar tahan terhadap kolom tertukar
+        $headerRow = array_shift($rows);
+        $columnMap = [];
+        foreach ($headerRow as $idx => $colName) {
+            $normalized = strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', (string) $colName)));
+            if ($normalized !== '') {
+                $columnMap[$normalized] = $idx;
+            }
+        }
+
+        if (! isset($columnMap['nama'], $columnMap['email'])) {
+            return redirect()->route('admin-rt.warga.index')->withErrors([
+                'file' => "Format kolom tidak sesuai. Pastikan baris pertama memiliki kolom 'nama' dan 'email'.",
+            ]);
+        }
+
+        $imported = 0;
+        $skipped = 0;
+
+        DB::transaction(function () use ($rows, $columnMap, $rtWilayah, &$imported, &$skipped): void {
+            foreach ($rows as $row) {
+                $nama = trim((string) ($row[$columnMap['nama']] ?? ''));
+                $email = strtolower(trim((string) ($row[$columnMap['email']] ?? '')));
+                $telepon = isset($columnMap['telepon']) ? trim((string) ($row[$columnMap['telepon']] ?? ''), " \t\n\r\0\x0B=\"'") : '';
+                $alamat = isset($columnMap['alamat']) ? trim((string) ($row[$columnMap['alamat']] ?? '')) : '';
+                $password = isset($columnMap['password']) ? trim((string) ($row[$columnMap['password']] ?? '')) : '';
+
+                if ($nama === '' || $email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                if (User::where('email', $email)->exists()) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                User::create([
+                    'wilayah_id' => $rtWilayah->id,
+                    'nama' => $nama,
+                    'email' => $email,
+                    'telepon' => $telepon !== '' ? $telepon : null,
+                    'alamat' => $alamat !== '' ? $alamat : null,
+                    'password' => Hash::make($password !== '' ? $password : Str::password(16)),
+                    'peran' => 'warga',
+                    'notifikasi_aktif' => true,
+                    'aktif' => true,
+                ]);
+                $imported++;
+            }
+        });
+
+        $message = "Berhasil mengimpor {$imported} akun warga.";
+        if ($skipped > 0) {
+            $message .= " ({$skipped} baris dilewati karena email duplikat/tidak valid).";
+        }
+
+        return redirect()->route('admin-rt.warga.index')->with('success', $message);
+    }
+
+    /**
+     * Ekstrak baris data dari file .csv, .xls (SpreadsheetML), atau .xlsx secara native.
+     *
+     * @return list<list<string>>
+     */
+    protected function parseWargaSpreadsheet(string $path, string $ext): array
+    {
+        if ($ext === 'xlsx' && class_exists(\ZipArchive::class)) {
+            $zip = new \ZipArchive;
+            if ($zip->open($path) === true) {
+                $maxUncompressedBytes = 10 * 1024 * 1024;
+                $ssStat = $zip->statName('xl/sharedStrings.xml');
+                $sheetStat = $zip->statName('xl/worksheets/sheet1.xml');
+                if (($ssStat && ($ssStat['size'] ?? 0) > $maxUncompressedBytes)
+                    || ($sheetStat && ($sheetStat['size'] ?? 0) > $maxUncompressedBytes)) {
+                    $zip->close();
+
+                    return [];
+                }
+
+                $sharedStrings = [];
+                $ssXml = $zip->getFromName('xl/sharedStrings.xml');
+                if ($ssXml !== false && ($ss = @simplexml_load_string($ssXml)) !== false) {
+                    foreach ($ss->si as $si) {
+                        if (isset($si->t)) {
+                            $sharedStrings[] = (string) $si->t;
+                        } else {
+                            $text = '';
+                            foreach ($si->r as $r) {
+                                $text .= (string) $r->t;
+                            }
+                            $sharedStrings[] = $text;
+                        }
+                    }
+                }
+
+                $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+                $zip->close();
+
+                if ($sheetXml !== false && ($sheet = @simplexml_load_string($sheetXml)) !== false) {
+                    $rows = [];
+                    foreach ($sheet->sheetData->row as $rowNode) {
+                        $rowValues = [];
+                        foreach ($rowNode->c as $cell) {
+                            $ref = (string) $cell['r'];
+                            $colLetters = preg_replace('/\d+/', '', $ref) ?: 'A';
+                            $colIdx = 0;
+                            for ($i = 0; $i < strlen($colLetters); $i++) {
+                                $colIdx = $colIdx * 26 + (ord(strtoupper($colLetters[$i])) - 64);
+                            }
+                            $colIdx = max($colIdx - 1, 0);
+
+                            $type = (string) $cell['t'];
+                            $val = '';
+                            if ($type === 's') {
+                                $val = $sharedStrings[(int) $cell->v] ?? '';
+                            } elseif ($type === 'inlineStr') {
+                                $val = (string) $cell->is->t;
+                            } else {
+                                $val = (string) $cell->v;
+                            }
+                            $rowValues[$colIdx] = $val;
+                        }
+                        if (! empty($rowValues)) {
+                            ksort($rowValues);
+                            $maxKey = (int) array_key_last($rowValues);
+                            $normalizedRow = [];
+                            for ($i = 0; $i <= $maxKey; $i++) {
+                                $normalizedRow[] = $rowValues[$i] ?? '';
+                            }
+                            $rows[] = $normalizedRow;
+                        }
+                    }
+
+                    return $rows;
+                }
+            }
+        }
+
+        if ($ext === 'xls') {
+            $content = file_get_contents($path);
+            if ($content !== false && ($xml = @simplexml_load_string($content)) !== false) {
+                $rows = [];
+                foreach ($xml->Worksheet->Table->Row ?? [] as $rowNode) {
+                    $rowValues = [];
+                    foreach ($rowNode->Cell as $cell) {
+                        $rowValues[] = (string) $cell->Data;
+                    }
+                    if (! empty($rowValues)) {
+                        $rows[] = $rowValues;
+                    }
+                }
+
+                return $rows;
+            }
+        }
+
+        $handle = fopen($path, 'r');
+        if ($handle === false) {
+            return [];
+        }
+        $firstLine = fgets($handle) ?: '';
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+        rewind($handle);
+
+        $rows = [];
+        while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+            $rows[] = array_map(fn ($v): string => (string) $v, $row);
+        }
+        fclose($handle);
+
+        return $rows;
     }
 }

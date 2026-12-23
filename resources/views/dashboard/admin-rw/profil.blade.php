@@ -5,10 +5,11 @@
 @section('search-placeholder', 'Cari kasus atau laporan...')
 
 @section('admin-rw-content')
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
 
-    <!-- Left Card: Ringkasan Akun -->
-    <section class="clay-card-content p-5 sm:p-6 space-y-5">
+    <!-- Left Column (1/3): Ringkasan Akun & Preferensi Notifikasi -->
+    <div class="space-y-5">
+        <section class="clay-card-content p-5 sm:p-6 space-y-5">
         <div class="flex flex-col items-center text-center space-y-3">
             <form id="admin-rw-foto-form" action="{{ route('admin-rw.profil.foto') }}" method="POST" enctype="multipart/form-data" class="relative">
                 @csrf
@@ -67,13 +68,36 @@
                 <span class="text-[11px] text-[#60776C]">Kasus Selesai</span>
             </div>
         </div>
-    </section>
+        </section>
+
+        <!-- Preferensi Notifikasi -->
+        <section class="clay-card-content p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-black text-[#122A1E] pb-3 border-b border-[#E3DDD1]">Preferensi Notifikasi</h3>
+            <form action="{{ route('admin-rw.profil.notifikasi') }}" method="POST" class="space-y-3">
+                @csrf
+                @method('PUT')
+                <label class="flex items-center justify-between gap-3 clay-item-card p-3.5 cursor-pointer">
+                    <div>
+                        <span class="block text-xs font-extrabold text-[#122A1E]">Notifikasi Aktif</span>
+                        <span class="block text-[11px] text-[#60776C]">Tampilkan tanda pemberitahuan laporan &amp; eskalasi kasus di header.</span>
+                    </div>
+                    <input type="checkbox"
+                           name="notifikasi_aktif"
+                           value="1"
+                           {{ $user->notifikasi_aktif ? 'checked' : '' }}
+                           onchange="this.form.submit()"
+                           class="sr-only peer">
+                    <span class="w-11 h-6 rounded-full bg-[#D8D0C2] peer-checked:bg-[#1B4332] relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"></span>
+                </label>
+            </form>
+        </section>
+    </div>
 
     <!-- Right Column: Edit Profil & Ganti Kata Sandi -->
     <div class="lg:col-span-2 space-y-5">
         <section class="clay-card-content p-5 sm:p-6">
             <h3 class="text-base font-black text-[#122A1E] pb-3 border-b border-[#E3DDD1] mb-4">Informasi Akun &amp; Kontak</h3>
-            <form action="{{ route('admin-rw.profil.update') }}" method="POST" class="space-y-4">
+            <form id="profil-rw-form" action="{{ route('admin-rw.profil.update') }}" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -98,46 +122,33 @@
                     <textarea name="alamat" rows="2" class="w-full neu-search-input px-3.5 py-2.5 text-xs text-[#122A1E] rounded-xl">{{ old('alamat', $user->alamat) }}</textarea>
                 </div>
 
-                <label class="flex items-center gap-2.5 text-xs font-bold text-[#142D21] cursor-pointer">
-                    <input type="checkbox" name="notifikasi_aktif" value="1" {{ old('notifikasi_aktif', $user->notifikasi_aktif) ? 'checked' : '' }}>
-                    <span>Aktifkan pemberitahuan laporan &amp; eskalasi kasus</span>
-                </label>
-
-                <div class="flex justify-end">
-                    <button type="submit" class="clay-btn-green px-5 py-2.5 text-xs font-bold text-white shadow-sm">Simpan Perubahan</button>
-                </div>
+                <button type="submit" class="sr-only" tabindex="-1">Simpan Perubahan</button>
             </form>
         </section>
 
-        <section class="clay-card-content p-5 sm:p-6">
-            <h3 class="text-base font-black text-[#122A1E] pb-3 border-b border-[#E3DDD1] mb-4">Ubah Kata Sandi</h3>
-            <form action="{{ route('admin-rw.profil.password') }}" method="POST" class="space-y-4">
-                @csrf
-                @method('PUT')
-
-                <div>
-                    <label class="block text-xs font-extrabold text-[#142D21] mb-1">Kata Sandi Saat Ini</label>
-                    <input type="password" name="current_password" required class="w-full neu-search-input px-3.5 py-2.5 text-xs text-[#122A1E] rounded-xl">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-extrabold text-[#142D21] mb-1">Kata Sandi Baru</label>
-                        <input type="password" name="password" required class="w-full neu-search-input px-3.5 py-2.5 text-xs text-[#122A1E] rounded-xl">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold text-[#142D21] mb-1">Konfirmasi Kata Sandi Baru</label>
-                        <input type="password" name="password_confirmation" required class="w-full neu-search-input px-3.5 py-2.5 text-xs text-[#122A1E] rounded-xl">
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button type="submit" class="clay-pill px-5 py-2.5 text-xs font-bold text-[#153425]">Perbarui Kata Sandi</button>
-                </div>
-            </form>
-        </section>
+        <x-password-update-card :action="route('admin-rw.profil.password')" form-id="password-rw-form" />
     </div>
 </div>
 
 <x-foto-profil-modal :has-foto="(bool) $user->foto_profil_url" auto-submit-form-id="admin-rw-foto-form" />
+<x-unsaved-changes-guard :forms="[
+    [
+        'id' => 'profil-rw-form',
+        'title' => 'Perubahan Informasi Akun Belum Disimpan',
+        'barTitle' => 'Informasi akun telah diubah',
+        'barSubtitle' => 'Simpan agar data akun & kontak terbaru tersimpan.',
+        'modalMessage' => 'Anda mengubah data informasi akun & kontak RW. Simpan perubahan sebelum meninggalkan halaman atau batalkan?',
+        'saveLabel' => 'Simpan Perubahan',
+        'discardLabel' => 'Batalkan Perubahan',
+    ],
+    [
+        'id' => 'password-rw-form',
+        'title' => 'Pembaruan Kata Sandi Belum Disimpan',
+        'barTitle' => 'Form ubah kata sandi belum disimpan',
+        'barSubtitle' => 'Klik Perbarui Kata Sandi untuk mengganti sandi atau batalkan.',
+        'modalMessage' => 'Anda sedang mengisi form pembaruan kata sandi. Perbarui kata sandi sekarang atau batalkan sebelum meninggalkan halaman?',
+        'saveLabel' => 'Perbarui Kata Sandi',
+        'discardLabel' => 'Batalkan Sandi',
+    ],
+]" />
 @endsection

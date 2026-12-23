@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/images/tuntas-readme-hero.svg" alt="TUNTAS — Sistem Manajemen Pelaporan & Penanganan Masalah Lingkungan RT/RW" width="100%">
+  <img src="public/images/tuntas-readme-hero.svg?v=3" alt="TUNTAS — Sistem Manajemen Pelaporan & Penanganan Masalah Lingkungan RT/RW" width="100%">
 </p>
 
 <h1 align="center">TUNTAS — Lingkungan Lebih Baik</h1>

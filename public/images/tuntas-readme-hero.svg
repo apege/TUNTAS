@@ -66,17 +66,14 @@
 
     <!-- Status / Tech Badges -->
     <g transform="translate(0, 54)">
-      <rect x="0" y="0" width="118" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
-      <circle cx="15" cy="14" r="4" fill="#4ADE80">
-        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite" />
-      </circle>
-      <text x="26" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Laravel 13</text>
+      <rect x="0" y="0" width="112" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <text x="28" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Laravel 13</text>
 
-      <rect x="128" y="0" width="106" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
-      <text x="145" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">MySQL Ready</text>
+      <rect x="122" y="0" width="106" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <text x="139" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">MySQL Ready</text>
 
-      <rect x="244" y="0" width="136" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
-      <text x="260" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Multi-Role Flow</text>
+      <rect x="238" y="0" width="136" height="28" rx="14" fill="#1B4332" stroke="#4ADE80" stroke-opacity="0.45" stroke-width="1" />
+      <text x="254" y="18" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#ECFDF5">Multi-Role Flow</text>
     </g>
   </g>
 </svg>
